@@ -1,8 +1,9 @@
 import { type NextRequest } from 'next/server';
-import { updateSession } from '@/utils/supabase/middleware';
+import { handleSessionRefresh } from '@/utils/supabase/middleware';
 
 export async function middleware(request: NextRequest) {
-  return await updateSession(request);
+  // 인증 쿠키가 있거나 보호 경로일 때만 세션을 갱신한다.
+  return await handleSessionRefresh(request);
 }
 
 export const config = {
