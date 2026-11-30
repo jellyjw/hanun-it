@@ -137,9 +137,9 @@ export async function GET(request: NextRequest) {
                 }
               }
 
-              // AI 요약 생성
+              // AI 요약 생성 (국내 아티클만)
               let aiSummary = null;
-              if (summarizer && articleContent && articleContent.length > 100) {
+              if (source.isDomestic && summarizer && articleContent && articleContent.length > 100) {
                 try {
                   aiSummary = await summarizer.summarizeArticle(articleContent, item.title || '');
                   if (aiSummary) {
