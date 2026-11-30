@@ -17,11 +17,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const resolvedParams = await params;
     const articleId = resolvedParams.id;
 
-    // OpenAI 키 확인
-    const openaiKey = process.env.OPENAI_API_KEY || '';
-    if (!openaiKey) {
+    // Gemini 키 확인
+    const geminiKey = process.env.GEMINI_API_KEY || '';
+    if (!geminiKey) {
       return NextResponse.json(
-        { success: false, error: 'OpenAI API key not configured' },
+        { success: false, error: 'Gemini API key not configured' },
         { status: 500 },
       );
     }
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // 아티클 가져오기
     const { data: article, error: fetchError } = await supabase
       .from('articles')
-      .select('id, title, content, summary')
+      .select('id, title, content, summary, is_domestic')
       .eq('id', articleId)
       .single();
 
@@ -50,6 +50,14 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       });
     }
 
+    // 국내 아티클만 요약
+    if (!article.is_domestic) {
+      return NextResponse.json(
+        { success: false, error: 'Summary is only available for domestic articles' },
+        { status: 400 },
+      );
+    }
+
     // 콘텐츠가 없는 경우
     if (!article.content || article.content.trim().length < 100) {
       return NextResponse.json(
@@ -60,7 +68,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     // 요약 생성
     console.log(`🔄 Generating summary for article: ${article.title}`);
-    const summarizer = new ArticleSummarizer(openaiKey);
+    const summarizer = new ArticleSummarizer(geminiKey);
     const summary = await summarizer.summarizeArticle(article.content, article.title);
 
     if (!summary) {
