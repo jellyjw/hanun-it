@@ -89,13 +89,13 @@ export async function GET(request: NextRequest) {
 
     // AI 요약 기능 활성화 여부 (환경 변수)
     const enableAI = process.env.ENABLE_AI_SUMMARIZATION !== 'false';
-    const openaiKey = process.env.OPENAI_API_KEY || '';
+    const geminiKey = process.env.GEMINI_API_KEY || '';
 
     // Summarizer 인스턴스 생성 (활성화된 경우)
     let summarizer: ArticleSummarizer | null = null;
-    if (enableAI && openaiKey) {
+    if (enableAI && geminiKey) {
       try {
-        summarizer = new ArticleSummarizer(openaiKey);
+        summarizer = new ArticleSummarizer(geminiKey);
         console.log('✅ AI Summarization enabled');
       } catch (error) {
         console.warn('⚠️ Failed to initialize summarizer:', error);

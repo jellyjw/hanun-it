@@ -17,11 +17,11 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const resolvedParams = await params;
     const articleId = resolvedParams.id;
 
-    // OpenAI 키 확인
-    const openaiKey = process.env.OPENAI_API_KEY || '';
-    if (!openaiKey) {
+    // Gemini 키 확인
+    const geminiKey = process.env.GEMINI_API_KEY || '';
+    if (!geminiKey) {
       return NextResponse.json(
-        { success: false, error: 'OpenAI API key not configured' },
+        { success: false, error: 'Gemini API key not configured' },
         { status: 500 },
       );
     }
@@ -60,7 +60,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     // 요약 생성
     console.log(`🔄 Generating summary for article: ${article.title}`);
-    const summarizer = new ArticleSummarizer(openaiKey);
+    const summarizer = new ArticleSummarizer(geminiKey);
     const summary = await summarizer.summarizeArticle(article.content, article.title);
 
     if (!summary) {
