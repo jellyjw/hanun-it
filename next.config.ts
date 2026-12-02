@@ -4,11 +4,6 @@ const nextConfig: NextConfig = {
   experimental: {
     optimizePackageImports: ['lucide-react'],
   },
-  // 기사 상세페이지(ArticleDetailClient)의 DOMPurify를 서버에서 번들링하지 않고
-  // 런타임에 node_modules에서 require 하도록 둔다. jsdom은 로드 시
-  // default-stylesheet.css를 __dirname 기준으로 읽는데, 서버 번들에 포함되면
-  // /var/task/.next/server/app/browser/default-stylesheet.css ENOENT로 500이 난다.
-  serverExternalPackages: ['isomorphic-dompurify'],
   eslint: {
     ignoreDuringBuilds: true,
   },

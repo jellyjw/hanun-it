@@ -1,12 +1,9 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { ExternalLink, Eye, Cpu, Sparkles } from 'lucide-react';
 import CommentSection from '@/components/comments/CommentSection';
-import { marked } from 'marked';
-import DOMPurify from 'isomorphic-dompurify';
-import { processArticleContent, detectContentType } from '@/utils/markdown';
 import { Article } from '@/types/articles';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -111,16 +108,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleId]);
 
-  const processedContent = useMemo(() => {
-    if (!article?.content) return '';
-
-    const contentType = detectContentType(article.content);
-    const html = contentType === 'markdown'
-      ? processArticleContent(article.content)
-      : article.content;
-
-    return DOMPurify.sanitize(html);
-  }, [article?.content]);
+  // 본문(content)은 서버(page/API)에서 이미 정제된 HTML로 전달된다.
+  const processedContent = article?.content || '';
 
   const handleBackfill = () => {
     if (backfillMutation.isPending) return;
@@ -415,8 +404,10 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                 {article.content &&
                   (() => {
                     // 본문 일부만 추출 (1200자까지)
-                    const previewContent = article.content.substring(0, 1200);
-                    const processedPreview = DOMPurify.sanitize(processArticleContent(previewContent));
+                    const raw = article.content;
+                    const cutAt = raw.lastIndexOf('<', 1200);
+                    const previewContent = cutAt > 0 ? raw.substring(0, cutAt) : raw.substring(0, 1200);
+                    const processedPreview = previewContent;
 
                     return (
                       <div className="mb-8">

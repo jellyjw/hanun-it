@@ -1,6 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createServiceRoleClient } from '@supabase/supabase-js';
+import { toSafeArticleHtml } from '@/utils/sanitize';
+
+// 본문은 서버에서 정제한 HTML만 응답한다(클라이언트가 새니타이저를 갖지 않도록).
+function withSafeContent<T extends { content?: string | null }>(article: T): T {
+  if (!article?.content) return article;
+  return { ...article, content: toSafeArticleHtml(article.content) };
+}
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -37,7 +44,7 @@ export async function GET(request: NextRequest, { params }: Props) {
     if (articleResult.status === 'fulfilled' && articleResult.value.data) {
       return NextResponse.json({
         success: true,
-        article: articleResult.value.data,
+        article: withSafeContent(articleResult.value.data),
         type: 'article',
       });
     }
@@ -46,10 +53,10 @@ export async function GET(request: NextRequest, { params }: Props) {
     if (itNewsResult.status === 'fulfilled' && itNewsResult.value.data) {
       return NextResponse.json({
         success: true,
-        article: {
+        article: withSafeContent({
           ...itNewsResult.value.data,
           is_domestic: true,
-        },
+        }),
         type: 'it-news',
       });
     }
@@ -58,11 +65,11 @@ export async function GET(request: NextRequest, { params }: Props) {
     if (translatedResult.status === 'fulfilled' && translatedResult.value.data) {
       return NextResponse.json({
         success: true,
-        article: {
+        article: withSafeContent({
           ...translatedResult.value.data,
           is_domestic: false,
           is_translated: true,
-        },
+        }),
         type: 'translated',
       });
     }
