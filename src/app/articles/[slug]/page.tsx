@@ -5,6 +5,7 @@ import { createClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
 import CategoryPageClient from './CategoryPageClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
+import { toSafeArticleHtml } from '@/utils/sanitize';
 import { getArticleUrl, getImageUrl } from '@/utils/url';
 import { ARTICLE_CATEGORIES, CATEGORY_INFO, type CategoryType } from '@/utils/constants';
 
@@ -142,10 +143,16 @@ export default async function ArticlePage({ params }: PageProps) {
     notFound();
   }
 
+  // 본문은 서버에서 한 번만 정제해 클라이언트로 전달한다(클라이언트에 새니타이저 번들 없음).
+  const displayArticle = {
+    ...article,
+    content: article.content ? toSafeArticleHtml(article.content) : article.content,
+  };
+
   return (
     <>
       <ArticleJsonLd article={article} articleId={slug} />
-      <ArticleDetailClient articleId={slug} initialArticle={article} />
+      <ArticleDetailClient articleId={slug} initialArticle={displayArticle} />
     </>
   );
 }
