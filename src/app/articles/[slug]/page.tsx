@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
 import { notFound } from 'next/navigation';
-import { createClient } from '@/utils/supabase/server';
+import { createPublicClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
 import CategoryPageClient from './CategoryPageClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
@@ -13,6 +13,14 @@ interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
+// 기사 상세는 로그인과 무관한 공개 데이터라 요청마다 서버 렌더하지 않고 ISR로 캐시한다.
+// 빌드 때는 미리 만들지 않고(빈 목록), 처음 요청될 때 만든 결과를 1시간 동안 재사용한다.
+export const revalidate = 3600;
+
+export function generateStaticParams() {
+  return [];
+}
+
 // Check if slug is a valid category
 function isCategory(slug: string): slug is CategoryType {
   return Object.values(ARTICLE_CATEGORIES).includes(slug as CategoryType);
@@ -20,7 +28,7 @@ function isCategory(slug: string): slug is CategoryType {
 
 // React.cache()로 같은 요청 내 중복 호출 방지 (generateMetadata + page)
 const getArticle = cache(async function getArticle(id: string) {
-  const supabase = await createClient();
+  const supabase = createPublicClient();
 
   // 두 테이블 병렬 조회
   const [articleResult, newsResult] = await Promise.allSettled([
@@ -41,7 +49,7 @@ const getArticle = cache(async function getArticle(id: string) {
   }
 
   return null;
-})
+});
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
