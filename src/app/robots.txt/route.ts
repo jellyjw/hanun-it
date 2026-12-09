@@ -6,6 +6,14 @@ export async function GET() {
   const robotsTxt = `# Allow all crawlers
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /mypage
+Disallow: /profile
+Disallow: /account
+Disallow: /auth/
+Disallow: /error
+Disallow: /newsletter/
 
 # Sitemap location
 Sitemap: ${sitemapUrl}`;

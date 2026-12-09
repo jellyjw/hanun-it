@@ -20,6 +20,7 @@ import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
 import { getContentPreview } from '@/utils/contentPreview';
+import { hasOriginalSummary } from '@/utils/articleQuality';
 
 interface ArticleDetailClientProps {
   articleId: string;
@@ -118,8 +119,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleId]);
 
-  // 본문(content)은 서버(page/API)에서 이미 정제된 HTML로 전달된다.
-  const processedContent = article?.content || '';
+  // 광고와 AI 요약 표시는 한눈IT가 직접 만든 요약이 있는 기사에만 한다.
+  const showAiSummary = hasOriginalSummary(article);
 
   const handleBackfill = () => {
     if (backfillMutation.isPending) return;
@@ -315,7 +316,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     disabled={backfillMutation.isPending}
                     variant="outline"
                     size="sm"
-                    className="ml-4 text-xs">
+                    className="ml-4 text-xs"
+                  >
                     {backfillMutation.isPending ? '업데이트 중' : '기존 본문 채우기'}
                   </Button>
                   <Button
@@ -323,7 +325,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     disabled={generateSummaryMutation.isPending}
                     variant="outline"
                     size="sm"
-                    className="ml-2 text-xs">
+                    className="ml-2 text-xs"
+                  >
                     <Cpu size={14} className="mr-1" />
                     {generateSummaryMutation.isPending ? '요약 생성 중...' : 'AI 요약 생성'}
                   </Button>
@@ -366,7 +369,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                   href={article.link}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded bg-blue-500 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-600">
+                  className="flex items-center gap-2 rounded bg-blue-500 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-600"
+                >
                   <ExternalLink size={12} />
                   원문 보기
                 </a>
@@ -375,15 +379,13 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
           </div>
 
           <div className="prose prose-lg prose-gray dark:prose-invert max-w-none">
-            {article.summary ? (
-              // 요약이 있는 경우 (새 아티클)
+            {showAiSummary ? (
+              // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 본문 일부 미리보기 + 원문 링크 + 광고
               <>
                 {/* AI 요약 섹션 */}
                 <div className="mb-8">
-                  {/* Gradient border card */}
                   <div className="rounded-xl bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 p-[1px]">
                     <div className="rounded-xl bg-white p-6">
-                      {/* 타이틀 - 카드 안쪽 상단 */}
                       <div className="mb-4 flex items-center gap-2">
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 via-cyan-400 to-blue-500">
                           <Sparkles className="h-3.5 w-3.5 text-white" />
@@ -391,9 +393,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                         <h2 className="text-sm font-semibold text-gray-900">AI 요약</h2>
                       </div>
 
-                      {/* 불릿 리스트 */}
                       <ul className="list-disc space-y-2 pl-5">
-                        {article.summary
+                        {(article.summary as string)
                           .split(/\.\s+/) // 마침표 + 공백으로 분리 (소숫점 제외)
                           .filter((sentence: string) => sentence.trim().length > 0)
                           .map((sentence: string, index: number) => {
@@ -406,76 +407,35 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                             );
                           })}
                       </ul>
+                      <p className="mt-4 text-xs text-gray-400">
+                        한눈IT가 원문을 AI로 요약한 내용입니다. 정확한 내용은 원문에서 확인해 주세요.
+                      </p>
                     </div>
                   </div>
                 </div>
 
-                {/* 본문 미리보기 (content가 있을 때만) */}
-                {article.content &&
-                  (() => {
-                    // 본문 일부만 추출 (1200자까지)
-                    const raw = article.content;
-                    const cutAt = raw.lastIndexOf('<', 1200);
-                    const previewContent = cutAt > 0 ? raw.substring(0, cutAt) : raw.substring(0, 1200);
-                    const processedPreview = previewContent;
-
-                    return (
-                      <div className="mb-8">
-                        <h3 className="mb-4 text-base font-semibold text-gray-900">본문 미리보기</h3>
-
-                        {/* HTML로 렌더링 with 기존 스타일 */}
-                        <div
-                          className="article-preview prose prose-sm max-w-none leading-relaxed [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-96 [&_img]:rounded-lg [&_img]:object-contain"
-                          style={{
-                            display: '-webkit-box',
-                            WebkitLineClamp: 8,
-                            WebkitBoxOrient: 'vertical',
-                            overflow: 'hidden',
-                          }}
-                          dangerouslySetInnerHTML={{ __html: processedPreview }}
-                        />
-                      </div>
-                    );
-                  })()}
+                <ContentPreview html={article.content} />
 
                 <Separator className="mb-8" />
 
-                {/* 원문 보기 버튼 */}
-                <div className="mb-8 flex justify-center">
-                  <Button size="lg" asChild>
-                    <a href={article.link} target="_blank" rel="noopener noreferrer">
-                      <ExternalLink className="mr-2 h-4 w-4" />
-                      원문 전체 보기
-                    </a>
-                  </Button>
-                </div>
+                <OriginalLinkButton href={article.link} />
 
                 <InArticleAd />
               </>
-            ) : article.content ? (
-              // 기존 아티클 - 전체 콘텐츠 표시
-              <>
-                <div
-                  className="article-content [&_img]:mx-auto [&_img]:block [&_video]:mx-auto [&_video]:block [&_iframe]:mx-auto [&_iframe]:block [&_fieldset]:mx-auto [&_table]:mx-auto"
-                  dangerouslySetInnerHTML={{ __html: processedContent }}
-                />
-                <InArticleAd />
-              </>
             ) : (
-              // Fallback - description만 있는 경우
-              <div className="leading-relaxed text-gray-800">
-                <p className="mb-4">{article.description}</p>
-                <InArticleAd />
-                <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-                  <p className="text-yellow-800">
-                    이 아티클의 전체 내용을 확인하시려면{' '}
-                    <a href={article.link} className="text-blue-600" target="_blank" rel="noopener noreferrer">
-                      원문 링크
-                    </a>
-                    를 클릭해주세요.
-                  </p>
-                </div>
-              </div>
+              // 자체 요약이 없는 기사: 다른 사이트의 글을 통째로 옮겨 싣지 않고 일부만 보여준 뒤 원문으로 안내한다.
+              // 이 화면에는 광고를 넣지 않는다(애드센스 "가치가 낮은 콘텐츠" 정책). 페이지는 noindex 처리된다.
+              <>
+                {article.content ? (
+                  <ContentPreview html={article.content} />
+                ) : (
+                  article.description && <p className="mb-8 leading-relaxed text-gray-800">{article.description}</p>
+                )}
+
+                <Separator className="mb-8" />
+
+                <OriginalLinkButton href={article.link} />
+              </>
             )}
           </div>
 
@@ -488,7 +448,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                 href={article.link}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-2 text-blue-600 hover:text-blue-800">
+                className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
+              >
                 원문에서 계속 읽기
                 <ExternalLink size={16} />
               </a>
@@ -498,6 +459,42 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
       </div>
 
       <ScrollNavigation />
+    </div>
+  );
+}
+
+/** 본문 앞부분(약 1200자)만 미리 보여준다. 원문 전체를 옮겨 싣지 않기 위해서다. 본문은 서버에서 정제된 HTML이다. */
+function ContentPreview({ html }: { html?: string | null }) {
+  if (!html) return null;
+  const cutAt = html.lastIndexOf('<', 1200);
+  const previewContent = cutAt > 0 ? html.substring(0, cutAt) : html.substring(0, 1200);
+
+  return (
+    <div className="mb-8">
+      <h3 className="mb-4 text-base font-semibold text-gray-900">본문 미리보기</h3>
+      <div
+        className="article-preview prose prose-sm max-w-none leading-relaxed [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-96 [&_img]:rounded-lg [&_img]:object-contain"
+        style={{
+          display: '-webkit-box',
+          WebkitLineClamp: 8,
+          WebkitBoxOrient: 'vertical',
+          overflow: 'hidden',
+        }}
+        dangerouslySetInnerHTML={{ __html: previewContent }}
+      />
+    </div>
+  );
+}
+
+function OriginalLinkButton({ href }: { href: string }) {
+  return (
+    <div className="mb-8 flex justify-center">
+      <Button size="lg" asChild>
+        <a href={href} target="_blank" rel="noopener noreferrer">
+          <ExternalLink className="mr-2 h-4 w-4" />
+          원문 전체 보기
+        </a>
+      </Button>
     </div>
   );
 }

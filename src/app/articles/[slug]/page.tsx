@@ -1,11 +1,11 @@
 import type { Metadata } from 'next';
 import { cache } from 'react';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { createPublicClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
-import CategoryPageClient from './CategoryPageClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
 import { toSafeArticleHtml } from '@/utils/sanitize';
+import { hasOriginalSummary } from '@/utils/articleQuality';
 import { getArticleUrl, getImageUrl } from '@/utils/url';
 import { ARTICLE_CATEGORIES, CATEGORY_INFO, type CategoryType } from '@/utils/constants';
 
@@ -79,7 +79,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   if (!article) {
     return {
-      title: '아티클을 찾을 수 없습니다 | 한눈IT',
+      title: '아티클을 찾을 수 없습니다',
+      robots: { index: false, follow: false },
     };
   }
 
@@ -129,6 +130,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     alternates: {
       canonical: articleUrl,
     },
+    // 한눈IT가 만든 AI 요약이 없는 기사는 원문 일부를 옮긴 것뿐이라 검색 색인에서 뺀다.
+    // (중복·저가치 콘텐츠가 대량으로 색인되면 애드센스 심사에서 "가치가 낮은 콘텐츠"로 거절된다.)
+    robots: hasOriginalSummary(article) ? { index: true, follow: true } : { index: false, follow: true },
     other: {
       'article:author': article.source_name,
       'article:published_time': article.pub_date,
@@ -141,9 +145,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function ArticlePage({ params }: PageProps) {
   const { slug } = await params;
 
-  // If slug is a category, render category page
+  // 카테고리 slug는 서버에서 바로 목록으로 보낸다. 예전에는 "이동 중..." 화면을 그린 뒤 클라이언트에서
+  // 이동했는데, 애드센스는 이런 이동용 화면을 "게시자 콘텐츠가 없는 화면"으로 본다.
   if (isCategory(slug)) {
-    return <CategoryPageClient category={slug} />;
+    permanentRedirect(`/articles?category=${slug}`);
   }
 
   // Otherwise, render article detail page
