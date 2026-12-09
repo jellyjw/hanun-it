@@ -14,8 +14,10 @@ interface PageProps {
 }
 
 // 기사 상세는 로그인과 무관한 공개 데이터라 요청마다 서버 렌더하지 않고 ISR로 캐시한다.
-// 빌드 때는 미리 만들지 않고(빈 목록), 처음 요청될 때 만든 결과를 1시간 동안 재사용한다.
-export const revalidate = 3600;
+// 빌드 때는 미리 만들지 않고(빈 목록), 처음 요청될 때 만든 결과를 하루 동안 재사용한다.
+// 기사 본문은 수집 후 거의 바뀌지 않고, 크롤러가 수천 개 기사를 훑을 때마다 다시 렌더하지 않도록 길게 잡는다.
+// (관리자가 요약/본문을 갱신하면 해당 API에서 revalidatePath로 즉시 무효화한다.)
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return [];

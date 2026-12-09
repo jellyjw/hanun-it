@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { checkIsAdmin } from '@/lib/admin';
 import Parser from 'rss-parser';
@@ -86,6 +87,11 @@ export async function POST(request: NextRequest) {
         console.error(`피드 처리 실패 (${sourceUrl}):`, feedError);
         continue; // 한 피드가 실패해도 다음 피드로 계속 진행
       }
+    }
+
+    if (totalUpdatedCount > 0) {
+      // ISR로 캐시된 기사 상세 페이지들을 무효화한다.
+      revalidatePath('/articles/[slug]', 'page');
     }
 
     const message = `마이그레이션 완료. 총 ${totalUpdatedCount}개의 아티클 본문을 업데이트했습니다.`;

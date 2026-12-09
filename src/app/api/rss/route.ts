@@ -113,8 +113,24 @@ export async function GET(request: NextRequest) {
           try {
             const feed = await parser.parseURL(source.url);
 
+            // 이미 저장된 아티클은 건너뛴다. 매 실행마다 전체 피드의 페이지 크롤링(cheerio 파싱),
+            // AI 요약, 본문 변환을 다시 하던 것이 이 함수 Active CPU의 대부분이었다.
+            const feedLinks = feed.items.map((item: any) => item.link).filter(Boolean) as string[];
+            const existingLinks = new Set<string>();
+            if (feedLinks.length > 0) {
+              const { data: existing, error: existingError } = await supabase
+                .from('articles')
+                .select('link')
+                .in('link', feedLinks);
+              if (existingError) {
+                console.warn(`기존 아티클 조회 실패 (${source.name}):`, existingError);
+              }
+              existing?.forEach((row: { link: string }) => existingLinks.add(row.link));
+            }
+            const newItems = feed.items.filter((item: any) => item.link && !existingLinks.has(item.link));
+
             // 썸네일 추출을 위한 Promise들을 수집하되, 실패해도 계속 진행
-            const articlePromises = feed.items.map(async (item: any) => {
+            const articlePromises = newItems.map(async (item: any) => {
               if (!item.link) return null;
 
               const articleContent = item['content:encoded'] || item.content || '';
