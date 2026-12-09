@@ -1,10 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import Parser from 'rss-parser';
 import { createClient } from '@/utils/supabase/server';
 import { RSS_SOURCES } from '@/utils/constants';
 import { extractThumbnailFromUrl } from '@/lib/thumbnailExtractor';
 import { processArticleContent } from '@/utils/markdown';
 import { ArticleSummarizer } from '@/lib/summarizer/summarizer';
+import { summarizePendingArticles } from '@/lib/summarizer/pendingSummaries';
 import { checkIsAdmin } from '@/lib/admin';
 
 const parser = new Parser({
@@ -70,6 +72,9 @@ function extractImageFromRssItem(item: any): string | null {
 
   return null;
 }
+
+// 수집 후 AI 요약을 간격을 두고 처리하므로 실행 시간을 넉넉히 둔다(대기 시간은 Active CPU로 잡히지 않음).
+export const maxDuration = 300;
 
 export async function GET(request: NextRequest) {
   try {
@@ -153,24 +158,11 @@ export async function GET(request: NextRequest) {
                 }
               }
 
-              // AI 요약 생성 (국내 아티클만)
-              let aiSummary = null;
-              if (source.isDomestic && summarizer && articleContent && articleContent.length > 100) {
-                try {
-                  aiSummary = await summarizer.summarizeArticle(articleContent, item.title || '');
-                  if (aiSummary) {
-                    console.log(`✅ 요약 생성: ${item.title?.substring(0, 30)}...`);
-                  }
-                } catch (error) {
-                  console.warn(`⚠️ 요약 실패 (${item.title?.substring(0, 30)}):`, error);
-                  // Fallback to RSS summary
-                }
-              }
-
               return {
                 title: item.title || '',
                 description: item.contentSnippet || '',
-                summary: aiSummary || item.summary || '',
+                // 국내 아티클은 비워 두고 수집이 끝난 뒤 AI 요약 단계에서 채운다.
+                summary: source.isDomestic && summarizer ? '' : item.summary || '',
                 content: processArticleContent(articleContent),
                 link: item.link,
                 pub_date: item.pubDate ? new Date(item.pubDate) : new Date(),
@@ -208,8 +200,27 @@ export async function GET(request: NextRequest) {
       }
     }
 
+    // AI 요약은 수집이 끝난 뒤 한 건씩 간격을 두고 처리한다. 기사마다 동시에 요청하면
+    // 무료 티어 분당 한도에 걸려 전부 실패했다. 이번에 못 한 기사는 다음 실행이 이어서 처리한다.
+    // Gemini 응답을 기다리는 시간은 Active CPU로 잡히지 않는다. 호출하는 Supabase Edge Function의
+    // 실행 시간 제한(무료 150초) 안에 끝나도록 예산을 둔다.
+    let aiSummary: Awaited<ReturnType<typeof summarizePendingArticles>> | null = null;
+    if (summarizer) {
+      try {
+        aiSummary = await summarizePendingArticles(supabase, summarizer, {
+          limit: 20,
+          budgetMs: 90_000,
+          // 상세 페이지는 ISR로 하루 캐시되므로 요약이 바로 보이도록 무효화한다.
+          onSummarized: (id) => revalidatePath(`/articles/${id}`),
+        });
+      } catch (error) {
+        console.error('[Summarizer] 요약 단계 실패:', error);
+      }
+    }
+
     return NextResponse.json({
       message: `총 ${totalArticlesProcessed}개의 아티클을 처리했습니다.`,
+      aiSummary: aiSummary ?? (summarizer ? 'failed' : 'disabled'),
     });
   } catch (error) {
     console.error('[API Error] /api/rss:', error);
