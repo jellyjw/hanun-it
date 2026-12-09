@@ -1,5 +1,9 @@
 import type { Metadata } from 'next';
 import ArticlesClient from './ArticlesClient';
+import { LatestSummaries } from './components/LatestSummaries';
+
+// 아래 서버 렌더 요약 목록은 1시간마다 다시 만든다(ISR). 요청마다 서버 렌더하지 않는다.
+export const revalidate = 3600;
 
 // 목록 페이지는 클라이언트에서 상호작용/데이터 패칭을 처리하지만,
 // 서버 컴포넌트 래퍼에서 페이지 단위 메타데이터를 제공해 SEO를 개선한다.
@@ -22,5 +26,10 @@ export const metadata: Metadata = {
 };
 
 export default function ArticlesPage() {
-  return <ArticlesClient />;
+  return (
+    <>
+      <ArticlesClient />
+      <LatestSummaries />
+    </>
+  );
 }

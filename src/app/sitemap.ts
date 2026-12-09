@@ -1,18 +1,23 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 
+// 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
+export const revalidate = 86400;
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl =
     process.env.NEXT_PUBLIC_SITE_URL && process.env.NEXT_PUBLIC_SITE_URL.includes('hanun-it.com')
       ? process.env.NEXT_PUBLIC_SITE_URL
       : 'https://hanun-it.com';
 
-  const staticPages = ['', '/articles', '/videos', '/profile'].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date().toISOString(),
-    changeFrequency: 'daily' as const,
-    priority: route === '' ? 1 : 0.8,
-  }));
+  const now = new Date().toISOString();
+  const staticPages: MetadataRoute.Sitemap = [
+    { url: `${baseUrl}/articles`, lastModified: now, changeFrequency: 'daily', priority: 1 },
+    { url: `${baseUrl}/about`, lastModified: now, changeFrequency: 'monthly', priority: 0.5 },
+    { url: `${baseUrl}/contact`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+    { url: `${baseUrl}/terms`, lastModified: now, changeFrequency: 'yearly', priority: 0.3 },
+  ];
 
   try {
     const supabase = createSupabaseClient(
@@ -20,32 +25,26 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
     );
 
-    const [articlesResult, newsResult] = await Promise.all([
-      supabase
-        .from('articles')
-        .select('id, updated_at, pub_date')
-        .order('pub_date', { ascending: false })
-        .limit(5000),
-      supabase.from('it_news').select('id, updated_at, pub_date').order('pub_date', { ascending: false }).limit(5000),
-    ]);
+    // 한눈IT가 AI 요약을 만든 국내 아티클만 넣는다. 요약 없는 기사·IT 뉴스(원문 복사)는
+    // 상세 페이지가 noindex이므로 사이트맵에도 넣지 않는다. (utils/articleQuality.ts와 같은 기준)
+    const { data } = await supabase
+      .from('articles')
+      .select('id, updated_at, pub_date')
+      .eq('is_domestic', true)
+      .not('summary', 'is', null)
+      .neq('summary', '')
+      .order('pub_date', { ascending: false })
+      .limit(5000);
 
-    const articlePages =
-      articlesResult.data?.map((article) => ({
+    const articlePages: MetadataRoute.Sitemap =
+      data?.map((article) => ({
         url: `${baseUrl}/articles/${article.id}`,
         lastModified: article.updated_at || article.pub_date,
-        changeFrequency: 'weekly' as const,
+        changeFrequency: 'weekly',
         priority: 0.7,
       })) || [];
 
-    const newsPages =
-      newsResult.data?.map((news) => ({
-        url: `${baseUrl}/articles/${news.id}`,
-        lastModified: news.updated_at || news.pub_date,
-        changeFrequency: 'weekly' as const,
-        priority: 0.6,
-      })) || [];
-
-    return [...staticPages, ...articlePages, ...newsPages];
+    return [...staticPages, ...articlePages];
   } catch (error) {
     console.error('Error generating sitemap:', error);
     return staticPages;

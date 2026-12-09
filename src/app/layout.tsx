@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
-import Script from 'next/script';
 import { Suspense } from 'react';
 import Providers from './providers';
 import { Toaster } from '@/components/ui/toaster';
@@ -102,18 +101,12 @@ export default function RootLayout({
   return (
     <html lang="ko" suppressHydrationWarning>
       <head>
-        <Script
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7127894498153967"
-          strategy="afterInteractive"
-          crossOrigin="anonymous"
-        />
-        <Script
-          id="adsense-init"
-          strategy="afterInteractive"
-          dangerouslySetInnerHTML={{
-            __html: '(window.adsbygoogle=window.adsbygoogle||[]).push({overlays:{bottom:false,top:false}});',
-          }}
-        />
+        {/*
+          애드센스 스크립트는 전역으로 넣지 않는다. 전역으로 넣으면 자동 광고가 로그인·빈 목록·리디렉션 화면에도
+          붙어 "게시자 콘텐츠가 없는 화면에 Google 게재 광고" 정책 위반으로 심사에서 거절된다.
+          광고는 AI 요약이 있는 기사 상세에서만 InArticleAd가 스크립트와 함께 불러온다.
+          사이트 소유 확인은 metadata.other의 google-adsense-account 메타 태그로 한다.
+        */}
         <link
           rel="stylesheet"
           as="style"

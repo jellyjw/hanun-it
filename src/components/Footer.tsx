@@ -2,6 +2,13 @@ import dayjs from 'dayjs';
 import { Mail, Calendar, Code2, Github } from 'lucide-react';
 import Link from 'next/link';
 
+const FOOTER_LINKS = [
+  { href: '/about', label: '소개' },
+  { href: '/contact', label: '문의하기' },
+  { href: '/terms', label: '이용약관' },
+  { href: '/privacy', label: '개인정보처리방침' },
+];
+
 const Footer = () => {
   return (
     <footer className="mt-6 border-t border-gray-700 bg-[#262626]">
@@ -37,11 +44,17 @@ const Footer = () => {
               <span>hanun.help@gmail.com</span>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-sm text-gray-400">
-            <Link href="/privacy" className="transition-colors hover:text-white underline-offset-4 hover:underline">
-              개인정보처리방침
-            </Link>
-          </div>
+          <nav aria-label="사이트 정보" className="flex flex-wrap items-center gap-4 text-sm text-gray-400">
+            {FOOTER_LINKS.map((link) => (
+              <Link
+                key={link.href}
+                href={link.href}
+                className="underline-offset-4 transition-colors hover:text-white hover:underline"
+              >
+                {link.label}
+              </Link>
+            ))}
+          </nav>
         </section>
       </div>
     </footer>
