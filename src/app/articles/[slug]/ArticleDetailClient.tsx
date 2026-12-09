@@ -30,7 +30,17 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
-  const { data, isLoading, error, refetch } = useGetArticle(articleId);
+  const { data, isLoading, error, refetch } = useGetArticle(
+    articleId,
+    initialArticle
+      ? {
+          success: true,
+          article: initialArticle,
+          // 서버 page.tsx가 it_news 테이블 기사에 category 'it-news'를 붙여 보낸다.
+          type: (initialArticle.category as string) === 'it-news' ? 'it-news' : 'article',
+        }
+      : undefined,
+  );
 
   const incrementViewMutation = useMutation({
     mutationFn: async (id: string) => {
