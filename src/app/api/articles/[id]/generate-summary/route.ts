@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { ArticleSummarizer } from '@/lib/summarizer/summarizer';
 import { checkIsAdmin } from '@/lib/admin';
@@ -87,6 +88,9 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
         { status: 500 },
       );
     }
+
+    // 상세 페이지는 ISR로 하루 캐시되므로 갱신된 요약이 바로 보이도록 무효화한다.
+    revalidatePath(`/articles/${articleId}`);
 
     console.log(`✅ Summary generated successfully for: ${article.title}`);
 
