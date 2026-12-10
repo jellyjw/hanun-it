@@ -42,12 +42,6 @@ export const RSS_SOURCES = [
     category: 'tech',
   },
   {
-    name: '티빙 기술블로그',
-    url: 'https://medium.com/feed/tving-team',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
     name: '기억보단 기록을',
     url: 'https://jojoldu.tistory.com/rss',
     isDomestic: true,

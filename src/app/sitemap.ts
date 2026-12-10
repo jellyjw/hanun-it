@@ -1,5 +1,6 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
+import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
 
 // 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
 export const revalidate = 86400;
@@ -33,6 +34,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .eq('is_domestic', true)
       .not('summary', 'is', null)
       .neq('summary', '')
+      .not('source_name', 'in', EXCLUDED_SOURCES_FILTER)
       .order('pub_date', { ascending: false })
       .limit(5000);
 

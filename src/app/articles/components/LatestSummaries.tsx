@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import dayjs from 'dayjs';
 import { createPublicClient } from '@/utils/supabase/server';
+import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
 
 interface SummaryRow {
   id: string;
@@ -19,6 +20,7 @@ async function getLatestSummaries(): Promise<SummaryRow[]> {
       .eq('is_domestic', true)
       .not('summary', 'is', null)
       .neq('summary', '')
+      .not('source_name', 'in', EXCLUDED_SOURCES_FILTER)
       .order('pub_date', { ascending: false })
       .limit(12);
     return (data as SummaryRow[]) ?? [];
