@@ -32,7 +32,7 @@ export default async function NewsletterPage() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">전체 구독자</CardTitle>
+            <CardTitle className="text-muted-foreground text-sm font-medium">전체 구독자</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold">{data.total}</p>
@@ -40,7 +40,7 @@ export default async function NewsletterPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">활성 구독자</CardTitle>
+            <CardTitle className="text-muted-foreground text-sm font-medium">활성 구독자</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-green-600">{data.active}</p>
@@ -48,7 +48,7 @@ export default async function NewsletterPage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-sm font-medium text-muted-foreground">구독 해지</CardTitle>
+            <CardTitle className="text-muted-foreground text-sm font-medium">구독 해지</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-2xl font-bold text-red-600">{data.total - data.active}</p>
@@ -64,7 +64,7 @@ export default async function NewsletterPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/50">
+                <tr className="bg-muted/50 border-b">
                   <th className="px-4 py-3 text-left font-medium">이메일</th>
                   <th className="px-4 py-3 text-left font-medium">상태</th>
                   <th className="px-4 py-3 text-left font-medium">구독일</th>
@@ -74,7 +74,7 @@ export default async function NewsletterPage() {
               <tbody>
                 {data.subscribers.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
+                    <td colSpan={4} className="text-muted-foreground px-4 py-8 text-center">
                       구독자가 없습니다.
                     </td>
                   </tr>
@@ -91,10 +91,10 @@ export default async function NewsletterPage() {
                           {sub.is_active ? '활성' : '해지'}
                         </Badge>
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">
+                      <td className="text-muted-foreground px-4 py-3">
                         {new Date(sub.created_at).toLocaleDateString('ko-KR')}
                       </td>
-                      <td className="px-4 py-3 text-muted-foreground">
+                      <td className="text-muted-foreground px-4 py-3">
                         {sub.unsubscribed_at ? new Date(sub.unsubscribed_at).toLocaleDateString('ko-KR') : '-'}
                       </td>
                     </tr>

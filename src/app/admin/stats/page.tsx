@@ -74,7 +74,7 @@ export default function StatsPage() {
           <CardTitle className="text-base">기간 내 댓글 수</CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-3xl font-bold text-primary">{stats.commentCount.toLocaleString()}</p>
+          <p className="text-primary text-3xl font-bold">{stats.commentCount.toLocaleString()}</p>
         </CardContent>
       </Card>
 
@@ -88,11 +88,11 @@ export default function StatsPage() {
               <div key={item.source_name} className="space-y-1">
                 <div className="flex justify-between text-sm">
                   <span className="truncate">{item.source_name}</span>
-                  <span className="shrink-0 text-muted-foreground">{item.count}</span>
+                  <span className="text-muted-foreground shrink-0">{item.count}</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="bg-muted h-2 overflow-hidden rounded-full">
                   <div
-                    className="h-full rounded-full bg-primary transition-all"
+                    className="bg-primary h-full rounded-full transition-all"
                     style={{ width: `${(item.count / maxSourceCount) * 100}%` }}
                   />
                 </div>
@@ -112,7 +112,7 @@ export default function StatsPage() {
                   <span>{CATEGORY_LABELS[item.category] || item.category}</span>
                   <span className="text-muted-foreground">{item.count}</span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-muted">
+                <div className="bg-muted h-2 overflow-hidden rounded-full">
                   <div
                     className="h-full rounded-full bg-blue-500 transition-all"
                     style={{ width: `${(item.count / maxCategoryCount) * 100}%` }}
@@ -133,7 +133,7 @@ export default function StatsPage() {
             {stats.byDate.map((item) => (
               <div key={item.date} className="group relative flex flex-1 flex-col items-center justify-end">
                 <div
-                  className="w-full min-w-[4px] rounded-t bg-primary/80 transition-all group-hover:bg-primary"
+                  className="bg-primary/80 group-hover:bg-primary w-full min-w-[4px] rounded-t transition-all"
                   style={{ height: `${(item.count / maxDateCount) * 100}%`, minHeight: item.count > 0 ? 4 : 0 }}
                 />
                 <div className="absolute -top-8 hidden rounded bg-foreground px-2 py-1 text-xs text-background group-hover:block">
@@ -143,7 +143,7 @@ export default function StatsPage() {
             ))}
           </div>
           {stats.byDate.length > 0 && (
-            <div className="mt-2 flex justify-between text-xs text-muted-foreground">
+            <div className="text-muted-foreground mt-2 flex justify-between text-xs">
               <span>{stats.byDate[0]?.date}</span>
               <span>{stats.byDate[stats.byDate.length - 1]?.date}</span>
             </div>

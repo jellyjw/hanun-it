@@ -85,17 +85,15 @@ export default function SourcesPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold">소스 관리</h1>
-        {!fromConstants && (
-          <Button onClick={() => setShowForm(!showForm)}>{showForm ? '취소' : '소스 추가'}</Button>
-        )}
+        {!fromConstants && <Button onClick={() => setShowForm(!showForm)}>{showForm ? '취소' : '소스 추가'}</Button>}
       </div>
 
       {fromConstants && (
         <Card>
           <CardContent className="py-4">
-            <p className="text-sm text-muted-foreground">
-              현재 소스 목록은 코드 상수(RSS_SOURCES)에서 불러온 것입니다. DB 테이블(rss_sources)을 생성하면
-              직접 관리할 수 있습니다.
+            <p className="text-muted-foreground text-sm">
+              현재 소스 목록은 코드 상수(RSS_SOURCES)에서 불러온 것입니다. DB 테이블(rss_sources)을 생성하면 직접 관리할
+              수 있습니다.
             </p>
           </CardContent>
         </Card>
@@ -151,7 +149,7 @@ export default function SourcesPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/50">
+                <tr className="bg-muted/50 border-b">
                   <th className="px-4 py-3 text-left font-medium">이름</th>
                   <th className="px-4 py-3 text-left font-medium">카테고리</th>
                   <th className="px-4 py-3 text-left font-medium">국내/해외</th>
@@ -183,16 +181,19 @@ export default function SourcesPage() {
                         {source.is_active ? '활성' : '비활성'}
                       </Badge>
                     </td>
-                    <td className="max-w-[200px] truncate px-4 py-3 text-xs text-muted-foreground">
-                      {source.url}
-                    </td>
+                    <td className="text-muted-foreground max-w-[200px] truncate px-4 py-3 text-xs">{source.url}</td>
                     {!fromConstants && (
                       <td className="px-4 py-3 text-right">
                         <div className="flex justify-end gap-2">
                           <Button variant="ghost" size="sm" onClick={() => handleToggle(source)}>
                             {source.is_active ? '비활성화' : '활성화'}
                           </Button>
-                          <Button variant="ghost" size="sm" className="text-destructive" onClick={() => handleDelete(source.id)}>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            className="text-destructive"
+                            onClick={() => handleDelete(source.id)}
+                          >
                             삭제
                           </Button>
                         </div>
