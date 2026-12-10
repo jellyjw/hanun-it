@@ -1,102 +1,149 @@
-'use client';
-
-import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Button } from '@/components/ui/button';
+import { createServiceClient, filterMembers, listAllMembers, PROVIDER_LABELS, type Member } from '@/lib/admin-members';
 
-interface User {
-  id: number;
-  user_id: string;
-  email: string;
-  is_active: boolean;
-  created_at: string;
-  updated_at: string;
-  comment_count: number;
+const PER_PAGE = 20;
+
+type Props = {
+  searchParams: Promise<{ q?: string; page?: string }>;
+};
+
+function formatDate(iso: string | null) {
+  if (!iso) return '-';
+  return new Date(iso).toLocaleString('ko-KR', {
+    timeZone: 'Asia/Seoul',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
 
-interface Pagination {
-  page: number;
-  limit: number;
-  total: number;
-  totalPages: number;
+/** 현재 페이지 회원들의 댓글·좋아요 수와 뉴스레터 구독 여부 (한 페이지분만 조회) */
+async function getActivity(service: NonNullable<ReturnType<typeof createServiceClient>>, members: Member[]) {
+  const ids = members.map((m) => m.id);
+  const emails = members.map((m) => m.email).filter(Boolean);
+  if (ids.length === 0) return { comments: {}, likes: {}, subscribed: new Set<string>() };
+
+  const [commentsRes, likesRes, newsletterRes] = await Promise.all([
+    service.from('comments').select('user_id').in('user_id', ids),
+    service.from('article_likes').select('user_id').in('user_id', ids),
+    service.from('newsletter_subscriptions').select('email').eq('is_active', true).in('email', emails),
+  ]);
+
+  const tally = (rows: { user_id: string }[] | null) => {
+    const counts: Record<string, number> = {};
+    for (const r of rows ?? []) counts[r.user_id] = (counts[r.user_id] ?? 0) + 1;
+    return counts;
+  };
+
+  return {
+    comments: tally(commentsRes.data),
+    likes: tally(likesRes.data),
+    subscribed: new Set((newsletterRes.data ?? []).map((r) => r.email as string)),
+  };
 }
 
-export default function UsersPage() {
-  const [users, setUsers] = useState<User[]>([]);
-  const [pagination, setPagination] = useState<Pagination>({ page: 1, limit: 20, total: 0, totalPages: 0 });
-  const [loading, setLoading] = useState(true);
+export default async function UsersPage({ searchParams }: Props) {
+  const { q = '', page = '1' } = await searchParams;
+  const service = createServiceClient();
 
-  useEffect(() => {
-    fetchUsers(1);
-  }, []);
-
-  async function fetchUsers(page: number) {
-    setLoading(true);
-    try {
-      const res = await fetch(`/api/admin/users?page=${page}&limit=20`);
-      const data = await res.json();
-      if (data.success) {
-        setUsers(data.users);
-        setPagination(data.pagination);
-      }
-    } catch {
-      // ignore
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  if (loading) {
+  if (!service) {
     return (
-      <div className="flex items-center justify-center py-20">
-        <p className="text-muted-foreground">로딩 중...</p>
+      <div className="space-y-4">
+        <h1 className="text-2xl font-bold">회원 관리</h1>
+        <Card>
+          <CardContent className="text-muted-foreground p-6 text-sm">
+            회원 목록을 보려면 서버 환경 변수 <code>SUPABASE_SERVICE_ROLE_KEY</code>가 필요합니다.
+          </CardContent>
+        </Card>
       </div>
     );
   }
 
+  const all = await listAllMembers(service);
+  const result = filterMembers(all, q, parseInt(page, 10) || 1, PER_PAGE);
+  const activity = await getActivity(service, result.items);
+
+  const pageHref = (p: number) => {
+    const params = new URLSearchParams();
+    if (q) params.set('q', q);
+    if (p > 1) params.set('page', String(p));
+    const s = params.toString();
+    return s ? `/admin/users?${s}` : '/admin/users';
+  };
+
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">사용자 관리</h1>
-        <p className="text-sm text-muted-foreground">총 {pagination.total}명</p>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-2xl font-bold">회원 관리</h1>
+        <p className="text-muted-foreground text-sm">
+          {q ? `검색 결과 ${result.total}명 / ` : ''}전체 {all.length.toLocaleString()}명
+        </p>
       </div>
+
+      <form action="/admin/users" className="flex gap-2">
+        <input
+          name="q"
+          defaultValue={q}
+          placeholder="이메일 또는 이름으로 검색"
+          className="h-9 w-full max-w-sm rounded-md border bg-background px-3 text-sm"
+        />
+        <button type="submit" className="bg-primary text-primary-foreground h-9 rounded-md px-4 text-sm font-medium">
+          검색
+        </button>
+      </form>
 
       <Card>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b bg-muted/50">
-                  <th className="px-4 py-3 text-left font-medium">이메일</th>
-                  <th className="px-4 py-3 text-left font-medium">상태</th>
-                  <th className="px-4 py-3 text-left font-medium">댓글 수</th>
-                  <th className="px-4 py-3 text-left font-medium">가입일</th>
+                <tr className="bg-muted/50 border-b text-left">
+                  <th className="px-4 py-3 font-medium">이메일</th>
+                  <th className="px-4 py-3 font-medium">이름</th>
+                  <th className="px-4 py-3 font-medium">가입 경로</th>
+                  <th className="px-4 py-3 font-medium">가입일</th>
+                  <th className="px-4 py-3 font-medium">마지막 로그인</th>
+                  <th className="px-4 py-3 text-right font-medium">댓글</th>
+                  <th className="px-4 py-3 text-right font-medium">좋아요</th>
+                  <th className="px-4 py-3 font-medium">상태</th>
                 </tr>
               </thead>
               <tbody>
-                {users.length === 0 ? (
+                {result.items.length === 0 ? (
                   <tr>
-                    <td colSpan={4} className="px-4 py-8 text-center text-muted-foreground">
-                      등록된 사용자가 없습니다.
+                    <td colSpan={8} className="text-muted-foreground px-4 py-8 text-center">
+                      {q ? '검색 결과가 없습니다.' : '가입한 회원이 없습니다.'}
                     </td>
                   </tr>
                 ) : (
-                  users.map((user) => (
-                    <tr key={user.id} className="border-b last:border-0">
-                      <td className="px-4 py-3 font-medium">{user.email}</td>
-                      <td className="px-4 py-3">
-                        <Badge
-                          variant={user.is_active ? 'success-medium' : 'destructive-medium'}
-                          size="sm"
-                          showIcon={false}
-                        >
-                          {user.is_active ? '활성' : '비활성'}
-                        </Badge>
+                  result.items.map((m) => (
+                    <tr key={m.id} className="border-b last:border-0">
+                      <td className="px-4 py-3 font-medium">{m.email || '(이메일 없음)'}</td>
+                      <td className="px-4 py-3">{m.name ?? '-'}</td>
+                      <td className="px-4 py-3">{PROVIDER_LABELS[m.provider] ?? m.provider}</td>
+                      <td className="text-muted-foreground whitespace-nowrap px-4 py-3">{formatDate(m.createdAt)}</td>
+                      <td className="text-muted-foreground whitespace-nowrap px-4 py-3">
+                        {formatDate(m.lastSignInAt)}
                       </td>
-                      <td className="px-4 py-3">{user.comment_count}</td>
-                      <td className="px-4 py-3 text-muted-foreground">
-                        {new Date(user.created_at).toLocaleDateString('ko-KR')}
+                      <td className="px-4 py-3 text-right">{activity.comments[m.id] ?? 0}</td>
+                      <td className="px-4 py-3 text-right">{activity.likes[m.id] ?? 0}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex flex-wrap gap-1">
+                          {!m.emailConfirmed && (
+                            <Badge variant="destructive-medium" size="sm" showIcon={false}>
+                              미인증
+                            </Badge>
+                          )}
+                          {activity.subscribed.has(m.email) && (
+                            <Badge variant="success-medium" size="sm" showIcon={false}>
+                              뉴스레터
+                            </Badge>
+                          )}
+                        </div>
                       </td>
                     </tr>
                   ))
@@ -107,27 +154,25 @@ export default function UsersPage() {
         </CardContent>
       </Card>
 
-      {pagination.totalPages > 1 && (
-        <div className="flex justify-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pagination.page <= 1}
-            onClick={() => fetchUsers(pagination.page - 1)}
-          >
-            이전
-          </Button>
-          <span className="flex items-center text-sm text-muted-foreground">
-            {pagination.page} / {pagination.totalPages}
+      {result.totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 text-sm">
+          {result.page > 1 ? (
+            <Link href={pageHref(result.page - 1)} className="hover:bg-accent rounded-md border px-3 py-1.5">
+              이전
+            </Link>
+          ) : (
+            <span className="text-muted-foreground rounded-md border px-3 py-1.5 opacity-50">이전</span>
+          )}
+          <span className="text-muted-foreground">
+            {result.page} / {result.totalPages}
           </span>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={pagination.page >= pagination.totalPages}
-            onClick={() => fetchUsers(pagination.page + 1)}
-          >
-            다음
-          </Button>
+          {result.page < result.totalPages ? (
+            <Link href={pageHref(result.page + 1)} className="hover:bg-accent rounded-md border px-3 py-1.5">
+              다음
+            </Link>
+          ) : (
+            <span className="text-muted-foreground rounded-md border px-3 py-1.5 opacity-50">다음</span>
+          )}
         </div>
       )}
     </div>
