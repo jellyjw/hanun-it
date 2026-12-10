@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
+import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
 
 // 5분 캐싱
 export const revalidate = 300;
@@ -25,7 +26,9 @@ export async function GET(request: NextRequest) {
       .from('articles')
       .select('id, title, description, link, pub_date, source_name, category, is_domestic, thumbnail, view_count', {
         count: 'exact',
-      });
+      })
+      // 수집을 중단한 출처(홍보글 위주)는 목록에서도 뺀다.
+      .not('source_name', 'in', EXCLUDED_SOURCES_FILTER);
 
     // 검색어 필터
     if (searchValue && searchValue.trim()) {
