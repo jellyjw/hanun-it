@@ -1,5 +1,7 @@
 import { createClient } from '@/utils/supabase/server';
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { isAdminRequest } from '@/lib/admin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   createServiceClient,
@@ -57,6 +59,7 @@ async function getDashboardStats() {
 }
 
 export default async function AdminDashboard() {
+  if (!(await isAdminRequest())) redirect('/');
   const [stats, members] = await Promise.all([getDashboardStats(), getMemberStats()]);
 
   const statCards = [

@@ -1,6 +1,5 @@
 import { redirect } from 'next/navigation';
-import { createClient } from '@/utils/supabase/server';
-import { checkIsAdmin } from '@/lib/admin';
+import { isAdminRequest } from '@/lib/admin';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 
@@ -39,8 +38,7 @@ const NAV_ITEMS = [
 ];
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
-  const supabase = await createClient();
-  const isAdmin = await checkIsAdmin(supabase);
+  const isAdmin = await isAdminRequest();
 
   if (!isAdmin) {
     redirect('/');

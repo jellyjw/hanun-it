@@ -1,4 +1,6 @@
+import { cache } from 'react';
 import { SupabaseClient } from '@supabase/supabase-js';
+import { createClient } from '@/utils/supabase/server';
 
 /**
  * 서버 전용 관리자 권한 검증
@@ -24,3 +26,13 @@ export async function checkIsAdmin(supabase: SupabaseClient): Promise<boolean> {
     .filter(Boolean);
   return !!user.email && adminEmails.includes(user.email.toLowerCase());
 }
+
+/**
+ * 서버 컴포넌트용 관리자 확인. React cache로 한 요청 안에서는 한 번만 확인한다.
+ * Next.js는 레이아웃과 페이지를 동시에 렌더하므로, 레이아웃의 redirect만 믿지 말고
+ * 서비스 키를 쓰는 페이지에서도 이 함수를 먼저 호출해야 한다.
+ */
+export const isAdminRequest = cache(async (): Promise<boolean> => {
+  const supabase = await createClient();
+  return checkIsAdmin(supabase);
+});

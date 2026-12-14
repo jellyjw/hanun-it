@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { isAdminRequest } from '@/lib/admin';
 import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { createServiceClient, filterMembers, listAllMembers, PROVIDER_LABELS, type Member } from '@/lib/admin-members';
@@ -47,6 +49,7 @@ async function getActivity(service: NonNullable<ReturnType<typeof createServiceC
 }
 
 export default async function UsersPage({ searchParams }: Props) {
+  if (!(await isAdminRequest())) redirect('/');
   const { q = '', page = '1' } = await searchParams;
   const service = createServiceClient();
 
