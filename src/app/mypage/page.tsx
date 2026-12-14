@@ -6,6 +6,7 @@ import PasswordChangeForm from './components/PasswordChangeForm';
 import LikedArticlesSection from './components/LikedArticlesSection';
 import RecentViewsSection from './components/RecentViewsSection';
 import NewsletterSection from './components/NewsletterSection';
+import DeleteAccountSection from './components/DeleteAccountSection';
 import Link from 'next/link';
 
 export default function MyPage() {
@@ -25,6 +26,7 @@ export default function MyPage() {
           <PasswordChangeForm />
           <LikedArticlesSection />
           <RecentViewsSection />
+          <DeleteAccountSection />
         </div>
       </div>
     </ProtectedRoute>
