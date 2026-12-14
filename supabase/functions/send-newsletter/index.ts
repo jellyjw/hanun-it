@@ -5,6 +5,30 @@ const RESEND_API_KEY = Deno.env.get('RESEND_API_KEY')!;
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!;
 const SUPABASE_SERVICE_ROLE_KEY = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
 const SITE_URL = 'https://hanun-it.com';
+// 앱(src/lib/newsletter-token.ts)과 같은 비밀값을 써야 구독 취소 링크가 통과함
+const UNSUBSCRIBE_SECRET =
+  Deno.env.get('NEWSLETTER_UNSUBSCRIBE_SECRET') || Deno.env.get('CRON_SECRET') || 'hanun-it-newsletter';
+// Resend 기본 한도: 초당 2건
+const SEND_INTERVAL_MS = 600;
+
+async function generateUnsubscribeToken(userId: string): Promise<string> {
+  const key = await crypto.subtle.importKey(
+    'raw',
+    new TextEncoder().encode(UNSUBSCRIBE_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(userId));
+  const hex = Array.from(new Uint8Array(sig))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
+  const bytes = new TextEncoder().encode(`${userId}:${hex}`);
+  return btoa(String.fromCharCode(...bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=+$/, '');
+}
 
 // Emerald 테마
 const COLORS = {
@@ -203,10 +227,12 @@ serve(async (req) => {
     // 이메일 발송
     let successCount = 0;
     let failedCount = 0;
+    const errors: string[] = [];
 
-    for (const subscriber of subscribers) {
-      const token = btoa(subscriber.user_id);
-      const unsubscribeUrl = `${SITE_URL}/api/newsletter/unsubscribe?userId=${subscriber.user_id}&token=${token}`;
+    for (const [index, subscriber] of subscribers.entries()) {
+      if (index > 0) await new Promise((r) => setTimeout(r, SEND_INTERVAL_MS));
+      const token = await generateUnsubscribeToken(subscriber.user_id);
+      const unsubscribeUrl = `${SITE_URL}/api/newsletter/unsubscribe?token=${token}`;
       const html = generateHtml(newArticles || [], popularArticles, unsubscribeUrl);
 
       try {
@@ -228,9 +254,15 @@ serve(async (req) => {
           successCount++;
         } else {
           failedCount++;
+          // Resend 오류 내용(키 폐기, 도메인 미인증, 한도 초과 등)을 남겨 원인을 바로 볼 수 있게 함
+          const detail = `${res.status} ${(await res.text()).slice(0, 300)}`;
+          console.error('Resend send failed:', detail);
+          errors.push(detail);
         }
-      } catch {
+      } catch (error) {
         failedCount++;
+        console.error('Resend request error:', error);
+        errors.push(String(error));
       }
     }
 
@@ -240,6 +272,7 @@ serve(async (req) => {
         message: `Newsletter sent: ${successCount} success, ${failedCount} failed`,
         sentCount: successCount,
         failedCount,
+        errors: [...new Set(errors)],
       }),
       { headers: { 'Content-Type': 'application/json' } }
     );
