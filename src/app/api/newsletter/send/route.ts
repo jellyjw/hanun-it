@@ -54,12 +54,11 @@ export async function POST(request: NextRequest) {
 
     // 관리자 확인
     const isAdmin = await checkIsAdmin(supabase);
+    const body = await request.json().catch(() => ({}));
+    const testOnly = body?.testOnly === true;
 
     if (!isAdmin) {
-      return NextResponse.json(
-        { success: false, error: '관리자만 뉴스레터를 발송할 수 있습니다.' },
-        { status: 403 }
-      );
+      return NextResponse.json({ success: false, error: '관리자만 뉴스레터를 발송할 수 있습니다.' }, { status: 403 });
     }
 
     // 날짜 설정
@@ -91,9 +90,7 @@ export async function POST(request: NextRequest) {
       .limit(10);
 
     // 새 아티클과 중복되지 않는 인기 아티클만 선택
-    const popularArticles = (allPopular || [])
-      .filter((a) => !newArticleIds.includes(a.id))
-      .slice(0, 3);
+    const popularArticles = (allPopular || []).filter((a) => !newArticleIds.includes(a.id)).slice(0, 3);
 
     const newArticlesList: NewsletterArticle[] = (newArticles || []).map((a) => ({
       id: a.id,
@@ -117,11 +114,18 @@ export async function POST(request: NextRequest) {
       link: a.link,
     }));
 
-    // 활성 구독자 목록 조회
-    const { data: subscribers } = await supabase
-      .from('newsletter_subscriptions')
-      .select('user_id, email')
-      .eq('is_active', true);
+    // 테스트 발송: 요청한 관리자 본인에게만 보냄
+    let subscribers: { user_id: string; email: string }[] | null;
+    if (testOnly) {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      subscribers = user?.email ? [{ user_id: user.id, email: user.email }] : [];
+    } else {
+      // 활성 구독자 목록 조회
+      const { data } = await supabase.from('newsletter_subscriptions').select('user_id, email').eq('is_active', true);
+      subscribers = data;
+    }
 
     if (!subscribers || subscribers.length === 0) {
       return NextResponse.json({
@@ -135,23 +139,29 @@ export async function POST(request: NextRequest) {
     const results = await Promise.allSettled(
       subscribers.map(async (subscriber) => {
         const unsubscribeUrl = generateUnsubscribeUrl(subscriber.user_id);
-        const html = generateNewsletterHtml(
-          newArticlesList,
-          popularArticlesList,
-          unsubscribeUrl
-        );
+        const html = generateNewsletterHtml(newArticlesList, popularArticlesList, unsubscribeUrl);
 
-        return resend.emails.send({
+        const { error } = await resend.emails.send({
           from: '한눈IT <newsletter@hanun-it.com>',
           to: subscriber.email,
-          subject: generateEmailSubject(),
+          subject: `${testOnly ? '[테스트] ' : ''}${generateEmailSubject()}`,
           html,
         });
-      })
+        // Resend SDK는 실패해도 throw하지 않고 error를 돌려준다
+        if (error) throw new Error(`${error.name}: ${error.message}`);
+      }),
     );
 
     const successCount = results.filter((r) => r.status === 'fulfilled').length;
     const failedCount = results.filter((r) => r.status === 'rejected').length;
+    const errors = [
+      ...new Set(
+        results
+          .filter((r): r is PromiseRejectedResult => r.status === 'rejected')
+          .map((r) => String(r.reason instanceof Error ? r.reason.message : r.reason)),
+      ),
+    ];
+    if (errors.length) console.error('Newsletter send failures:', errors);
 
     return NextResponse.json({
       success: true,
@@ -159,12 +169,10 @@ export async function POST(request: NextRequest) {
       sentCount: successCount,
       failedCount,
       totalSubscribers: subscribers.length,
+      errors,
     });
   } catch (error) {
     console.error('Newsletter send error:', error);
-    return NextResponse.json(
-      { success: false, error: '뉴스레터 발송에 실패했습니다.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: '뉴스레터 발송에 실패했습니다.' }, { status: 500 });
   }
 }
