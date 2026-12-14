@@ -12,6 +12,8 @@ import { useGetVideos } from '@/hooks/useGetVideos';
 import { SELECT_OPTIONS } from '@/utils/options';
 import { ArticlesSkeleton } from '@/components/skeleton/ArticlesSkeleton';
 import { PageLoadingSkeleton } from '@/components/skeleton/PageLoadingSkeleton';
+import type { ArticlesResponse } from '@/types/articles';
+import { INITIAL_LIST_LIMIT } from '@/app/articles/listQuery';
 import { Header } from '@/components/header/Header';
 import { CategorySidebar } from '@/components/sidebar/CategorySidebar';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,7 +35,12 @@ const CATEGORY_TITLES: Record<string, string> = {
   videos: '인기 영상',
 };
 
-function ArticlesPageContent() {
+interface ArticlesClientProps {
+  /** 서버(ISR)에서 미리 가져온 국내·최신순 1페이지 */
+  initialData?: ArticlesResponse | null;
+}
+
+function ArticlesPageContent({ initialData }: ArticlesClientProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const queryClient = useQueryClient();
@@ -45,7 +52,7 @@ function ArticlesPageContent() {
   const initialSort = searchParams.get('sort') || 'latest';
 
   const [page, setPage] = useState(initialPage);
-  const [itemsPerPage] = useState(21); // 한 페이지당 21개 (3열 * 7행)
+  const [itemsPerPage] = useState(INITIAL_LIST_LIMIT); // 한 페이지당 21개 (3열 * 7행)
   const [selectedCategory, setSelectedCategory] = useState(initialCategory);
   const [sortBy, setSortBy] = useState(initialSort);
 
@@ -126,6 +133,11 @@ function ArticlesPageContent() {
     sort: sortBy,
     page: selectedCategory === 'videos' ? 1 : page,
     limit: selectedCategory === 'videos' ? 1 : itemsPerPage,
+    // 서버가 미리 그린 것과 같은 조건(국내·최신순·검색 없음·1페이지)일 때만 초기 데이터를 쓴다.
+    initialData:
+      initialData && selectedCategory === 'domestic' && sortBy === 'latest' && page === 1 && !debouncedSearchValue
+        ? initialData
+        : undefined,
   });
 
   const videosQuery = useGetVideos({
@@ -411,10 +423,41 @@ function ArticlesPageContent() {
   );
 }
 
-export default function ArticlesClient() {
+const noopAsync = async () => {};
+const noop = () => {};
+
+/**
+ * URL 쿼리를 읽기 전(첫 HTML)에 보이는 화면. 스켈레톤 대신 서버가 미리 가져온 첫 페이지 목록을 그대로 보여 준다.
+ * 사람과 크롤러가 보는 내용이 같고, 하이드레이션 뒤에는 같은 데이터로 상호작용 가능한 화면으로 바뀐다.
+ */
+function InitialArticlesView({ initialData }: { initialData: ArticlesResponse }) {
   return (
-    <Suspense fallback={<PageLoadingSkeleton />}>
-      <ArticlesPageContent />
+    <div className="min-h-screen bg-white">
+      <Header handleRefreshRSS={noopAsync} />
+      <div className="container mx-auto px-3 py-6 sm:px-6 sm:py-12">
+        <ArticlesHero />
+        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+          <div className="flex-1">
+            <h2 className="mb-6 text-lg font-semibold text-gray-900">{CATEGORY_TITLES.domestic}</h2>
+            <ArticleGrid
+              articles={initialData.articles}
+              selectedCategory="domestic"
+              searchValue=""
+              failedImages={new Set()}
+              onImageError={noop}
+            />
+          </div>
+          <ArticlesSidebar />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function ArticlesClient({ initialData }: ArticlesClientProps) {
+  return (
+    <Suspense fallback={initialData ? <InitialArticlesView initialData={initialData} /> : <PageLoadingSkeleton />}>
+      <ArticlesPageContent initialData={initialData} />
     </Suspense>
   );
 }

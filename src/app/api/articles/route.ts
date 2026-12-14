@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
+import { ARTICLE_LIST_SELECT } from '@/app/articles/listQuery';
 
 // 5분 캐싱
 export const revalidate = 300;
@@ -24,7 +25,7 @@ export async function GET(request: NextRequest) {
     // 단일 쿼리로 필요한 데이터만 조회
     let query = supabase
       .from('articles')
-      .select('id, title, description, link, pub_date, source_name, category, is_domestic, thumbnail, view_count', {
+      .select(ARTICLE_LIST_SELECT, {
         count: 'exact',
       })
       // 수집을 중단한 출처(홍보글 위주)는 목록에서도 뺀다.
@@ -54,24 +55,24 @@ export async function GET(request: NextRequest) {
         try {
           const response = await fetch(`${request.url.replace('/api/articles', '/api/it-news')}`, {
             headers: {
-              'Accept': 'application/json',
+              Accept: 'application/json',
               'Content-Type': 'application/json',
             },
           });
-          
+
           if (!response.ok) {
             throw new Error(`IT News API failed: ${response.statusText}`);
           }
-          
+
           const data = await response.json();
           return NextResponse.json(data);
         } catch (error) {
           console.error('IT News API error:', error);
-          return NextResponse.json({ 
-            success: false, 
-            articles: [], 
+          return NextResponse.json({
+            success: false,
+            articles: [],
             pagination: { page: 1, limit: 20, total: 0, totalPages: 0, hasNext: false, hasPrev: false },
-            error: 'IT 뉴스를 불러올 수 없습니다.' 
+            error: 'IT 뉴스를 불러올 수 없습니다.',
           });
         }
       } else {

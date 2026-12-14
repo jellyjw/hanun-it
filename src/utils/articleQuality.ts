@@ -4,9 +4,12 @@
  * 한눈IT가 직접 만든 가치(AI 요약)가 있는 기사만 "자체 콘텐츠가 있는 화면"으로 본다.
  * - 국내 아티클은 수집 후 Gemini로 요약을 만든다(= 자체 콘텐츠).
  * - 해외 아티클의 summary, it_news의 summary는 RSS 원문을 그대로 옮긴 값이라 자체 콘텐츠가 아니다.
+ * - 요약에 실패한 국내 기사는 summary에 RSS 발췌(description 앞 300자)가 들어간다
+ *   (lib/summarizer/pendingSummaries.ts). GeekNews처럼 발췌가 제목뿐인 경우도 있어 AI 요약으로 치지 않는다.
  *
  * 이 함수가 false인 기사는 광고를 싣지 않고, 검색 색인(noindex)과 사이트맵에서도 뺀다.
  */
+
 /**
  * 수집을 중단했고 화면·사이트맵에서도 빼는 출처. 기술 글이 아니라 서비스 홍보글(예: 드라마 추천작) 위주라
  * IT 사이트로서 콘텐츠 품질을 떨어뜨린다. DB에 이미 쌓인 글은 지우지 않고 노출만 막는다.
@@ -16,17 +19,34 @@ export const EXCLUDED_SOURCE_NAMES = ['티빙 기술블로그'];
 /** Supabase `.not('source_name', 'in', ...)` 필터에 넣을 값 */
 export const EXCLUDED_SOURCES_FILTER = `(${EXCLUDED_SOURCE_NAMES.map((n) => `"${n}"`).join(',')})`;
 
+/** 이보다 짧은 요약은 요약으로 보지 않는다(제목 한 줄짜리 발췌 등). */
+export const MIN_SUMMARY_LENGTH = 60;
+
+/** 요약 실패 시 저장되는 발췌와 같은 규칙(pendingSummaries.ts의 fallback) */
+const FALLBACK_EXCERPT_LENGTH = 300;
+
 export interface QualityCheckable {
+  title?: string | null;
+  description?: string | null;
   summary?: string | null;
   is_domestic?: boolean | null;
   category?: string | null;
   source_name?: string | null;
 }
 
+const normalize = (text: string | null | undefined) => (text ?? '').replace(/\s+/g, ' ').trim();
+
 export function hasOriginalSummary(article: QualityCheckable | null | undefined): boolean {
   if (!article) return false;
   if (article.category === 'it-news') return false;
   if (!article.is_domestic) return false;
   if (article.source_name && EXCLUDED_SOURCE_NAMES.includes(article.source_name)) return false;
-  return typeof article.summary === 'string' && article.summary.trim().length > 0;
+
+  const summary = normalize(article.summary);
+  if (summary.length < MIN_SUMMARY_LENGTH) return false;
+  // 제목을 그대로 되풀이했거나, 요약 실패로 RSS 발췌가 들어간 경우
+  if (summary === normalize(article.title)) return false;
+  const excerpt = normalize((article.description ?? '').trim().slice(0, FALLBACK_EXCERPT_LENGTH));
+  if (excerpt && summary === excerpt) return false;
+  return true;
 }

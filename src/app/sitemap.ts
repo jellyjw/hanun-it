@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
+import { EXCLUDED_SOURCES_FILTER, hasOriginalSummary } from '@/utils/articleQuality';
 
 // 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
 export const revalidate = 86400;
@@ -30,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     // 상세 페이지가 noindex이므로 사이트맵에도 넣지 않는다. (utils/articleQuality.ts와 같은 기준)
     const { data } = await supabase
       .from('articles')
-      .select('id, updated_at, pub_date')
+      .select('id, title, description, summary, is_domestic, category, source_name, updated_at, pub_date')
       .eq('is_domestic', true)
       .not('summary', 'is', null)
       .neq('summary', '')
@@ -39,12 +39,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .limit(5000);
 
     const articlePages: MetadataRoute.Sitemap =
-      data?.map((article) => ({
-        url: `${baseUrl}/articles/${article.id}`,
-        lastModified: article.updated_at || article.pub_date,
-        changeFrequency: 'weekly',
-        priority: 0.7,
-      })) || [];
+      data
+        ?.filter((article) => hasOriginalSummary(article))
+        .map((article) => ({
+          url: `${baseUrl}/articles/${article.id}`,
+          lastModified: article.updated_at || article.pub_date,
+          changeFrequency: 'weekly',
+          priority: 0.7,
+        })) || [];
 
     return [...staticPages, ...articlePages];
   } catch (error) {
