@@ -123,7 +123,7 @@ export const RSS_SOURCES = [
     category: 'tech',
   },
   // 2026-12 추가: 국내 글이 GeekNews(광고·색인 제외) 위주라 직접 쓴 기업 기술 블로그를 늘린다.
-  // 피드가 실제로 읽히는지는 /admin/sources의 '피드 상태 점검'으로 확인한다.
+  // 2026-12-15 브라우저로 피드를 직접 열어 최근 글이 있는 것만 넣었다. 이후 상태는 /admin/sources '피드 상태 점검'.
   {
     name: '카카오페이 기술블로그',
     url: 'https://tech.kakaopay.com/rss',
@@ -149,26 +149,26 @@ export const RSS_SOURCES = [
     category: 'tech',
   },
   {
-    name: '네이버 플레이스 개발 블로그',
-    url: 'https://medium.com/feed/naver-place-dev',
+    name: '원티드 기술블로그',
+    url: 'https://medium.com/feed/wantedjobs',
     isDomestic: true,
     category: 'tech',
   },
   {
-    name: '매스프레소(콴다) 기술블로그',
-    url: 'https://medium.com/feed/mathpresso',
+    name: '네이버페이 기술블로그',
+    url: 'https://medium.com/feed/naverfinancial',
     isDomestic: true,
     category: 'tech',
+  },
+  {
+    name: '스캐터랩 블로그',
+    url: 'https://blog.scatterlab.co.kr/rss',
+    isDomestic: true,
+    category: 'ai',
   },
   {
     name: '카카오 기술블로그',
     url: 'https://tech.kakao.com/feed/',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '카카오 엔터프라이즈 기술블로그',
-    url: 'https://tech.kakaoenterprise.com/feed',
     isDomestic: true,
     category: 'tech',
   },
@@ -273,12 +273,6 @@ export const RSS_SOURCES = [
 
   // 1. 누락된 국내 기업 기술블로그들
   {
-    name: '야놀자 기술블로그',
-    url: 'https://yanolja.github.io/feed.xml',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
     name: '리디 기술블로그',
     url: 'https://www.ridicorp.com/story-category/tech-blog/feed/',
     isDomestic: true,
@@ -297,18 +291,6 @@ export const RSS_SOURCES = [
     category: 'tech',
   },
   {
-    name: '레진 기술블로그',
-    url: 'https://tech.lezhin.com/rss',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '플래티어 기술블로그',
-    url: 'https://blog.plateer.com/feed/',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
     name: '29CM 기술블로그',
     url: 'https://medium.com/feed/29cm',
     isDomestic: true,
@@ -321,56 +303,8 @@ export const RSS_SOURCES = [
     category: 'tech',
   },
   {
-    name: '마켓보로 기술블로그',
-    url: 'https://medium.com/feed/marketboro',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '이스트소프트 기술블로그',
-    url: 'https://blog.est.ai/rss/',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '플래티팜 기술블로그',
-    url: 'https://medium.com/feed/platfarm-tech-blog',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '플라네타리움 기술블로그',
-    url: 'https://snack.planetarium.dev/kor/feed.xml',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '센드버드 기술블로그',
-    url: 'https://sendbird.com/developer/tutorials/rss',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
     name: '토스랩 기술블로그',
     url: 'https://tosslab.github.io/feed.xml',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '크래프톤 기술블로그',
-    url: 'https://krafton.game/feed/',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '스켈터랩스 기술블로그',
-    url: 'https://skelter-labs.github.io/feed.xml',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '비바리퍼블리카 기술블로그',
-    url: 'https://blog.toss.im/feed.xml',
     isDomestic: true,
     category: 'tech',
   },
@@ -507,26 +441,8 @@ export const RSS_SOURCES = [
 
   // 4. 개인 개발자 블로그 (유명한 분들)
   {
-    name: '44BITS',
-    url: 'https://www.44bits.io/ko/feed.xml',
-    isDomestic: true,
-    category: 'personal',
-  },
-  {
-    name: '박성철 블로그',
-    url: 'https://seongcheol.org/feed/',
-    isDomestic: true,
-    category: 'personal',
-  },
-  {
     name: 'Outsider 블로그',
     url: 'https://blog.outsider.ne.kr/rss',
-    isDomestic: true,
-    category: 'personal',
-  },
-  {
-    name: '조영호 블로그',
-    url: 'http://aeternum.egloos.com/rss',
     isDomestic: true,
     category: 'personal',
   },
