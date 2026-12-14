@@ -3,7 +3,7 @@
 import { use, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowUp, ExternalLink, Plus, Search, X } from 'lucide-react';
+import { ArrowDown, ArrowUp, ExternalLink, Plus, Search, Sparkles, X } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -50,6 +50,8 @@ export default function PickEditorPage({ params }: { params: Promise<{ id: strin
   const [results, setResults] = useState<SearchArticle[]>([]);
   const [resultLabel, setResultLabel] = useState('이번 주 많이 읽힌 글');
   const [searching, setSearching] = useState(false);
+  const [drafting, setDrafting] = useState(false);
+  const [fromAiDraft, setFromAiDraft] = useState(false);
 
   function applyPick(pick: PickWithArticles) {
     setTitle(pick.title);
@@ -81,6 +83,27 @@ export default function PickEditorPage({ params }: { params: Promise<{ id: strin
       setResults(data.articles ?? []);
     } finally {
       setSearching(false);
+    }
+  }
+
+  async function makeAiDraft() {
+    if (entries.length > 0 && !confirm('지금 고른 글과 여는 글을 AI 초안으로 바꿀까요?')) return;
+    setDrafting(true);
+    setMessage(null);
+    try {
+      const data = await fetch(`/api/admin/picks/${id}/draft`, { method: 'POST' }).then((res) => res.json());
+      if (!data.success) throw new Error(data.error);
+      setIntro(data.intro || intro);
+      setEntries(data.entries.filter((e: Entry) => e.article));
+      setFromAiDraft(true);
+      setMessage({
+        type: 'ok',
+        text: `이번 주 후보 ${data.candidateCount}개 중에서 AI가 고른 초안이에요. 읽고 다듬은 뒤 저장·공개해 주세요.`,
+      });
+    } catch (e) {
+      setMessage({ type: 'error', text: e instanceof Error ? e.message : 'AI 초안을 만들지 못했어요.' });
+    } finally {
+      setDrafting(false);
     }
   }
 
@@ -170,6 +193,10 @@ export default function PickEditorPage({ params }: { params: Promise<{ id: strin
               </Button>
             </Link>
           )}
+          <Button variant="outline" onClick={makeAiDraft} disabled={drafting || saving}>
+            <Sparkles className="mr-1 h-4 w-4" />
+            {drafting ? 'AI가 고르는 중...' : 'AI 초안 만들기'}
+          </Button>
           <Button variant="outline" onClick={() => save()} disabled={saving}>
             저장
           </Button>
@@ -184,6 +211,12 @@ export default function PickEditorPage({ params }: { params: Promise<{ id: strin
           )}
         </div>
       </div>
+
+      {fromAiDraft && (
+        <p className="rounded-lg bg-amber-50 px-4 py-3 text-sm text-amber-800">
+          AI 초안은 출발점이에요. 추천 이유를 내 말투로 고치거나 한 줄이라도 경험을 보태면 한눈IT만의 글이 됩니다.
+        </p>
+      )}
 
       {message && (
         <p className={message.type === 'ok' ? 'text-sm text-emerald-600' : 'text-destructive text-sm'}>

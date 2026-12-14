@@ -72,3 +72,31 @@ describe('classifyFeed', () => {
     expect(classifyFeed([], now).status).toBe('empty');
   });
 });
+
+import { parseDraftResponse } from '@/lib/picks/draft';
+
+describe('parseDraftResponse', () => {
+  it('후보에 있는 id만, 중복 없이 남긴다', () => {
+    const text = JSON.stringify({
+      intro: '이번 주는 장애 회고가 많았어요.',
+      items: [
+        { id: '1', comment: '캐시 장애를 어떻게 좁혀 갔는지 단계별로 보여줘요.' },
+        { id: '1', comment: '중복' },
+        { id: '999', comment: '후보에 없는 글' },
+        { id: '2', comment: '' },
+        { id: '3', comment: '배포 파이프라인을 줄인 과정이 구체적이에요.' },
+      ],
+    });
+    expect(parseDraftResponse(text, ['1', '2', '3'])).toEqual({
+      intro: '이번 주는 장애 회고가 많았어요.',
+      items: [
+        { article_id: '1', comment: '캐시 장애를 어떻게 좁혀 갔는지 단계별로 보여줘요.' },
+        { article_id: '3', comment: '배포 파이프라인을 줄인 과정이 구체적이에요.' },
+      ],
+    });
+  });
+
+  it('JSON이 아니면 빈 초안', () => {
+    expect(parseDraftResponse('죄송합니다', ['1'])).toEqual({ intro: '', items: [] });
+  });
+});
