@@ -57,8 +57,7 @@ export default function Avatar({
       onUpload(filePath);
     } catch (error) {
       toast({
-        title: '오류',
-        description: '문제가 발생했습니다.',
+        title: '이미지를 올리지 못했어요',
         variant: 'error',
       });
     } finally {

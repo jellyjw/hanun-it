@@ -14,7 +14,7 @@ export default function SelectBox({
     <Select value={value} onValueChange={onChange}>
       <SelectTrigger
         aria-label="정렬"
-        className="h-12 w-[140px] rounded-xl border-transparent bg-gray-100 px-4 text-[15px] font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-200 focus:ring-blue-500"
+        className="h-12 w-[140px] rounded-xl border-transparent bg-gray-100 px-4 text-[15px] font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-200 focus:ring-brand-500"
       >
         <SelectValue placeholder="Theme" />
       </SelectTrigger>

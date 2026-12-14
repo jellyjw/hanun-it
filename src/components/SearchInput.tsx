@@ -46,7 +46,7 @@ export default function SearchInput({
           type="text"
           placeholder={placeholder}
           aria-label="아티클 검색"
-          className="h-12 w-full rounded-xl border border-transparent bg-gray-100 pl-12 pr-12 text-[15px] text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-500 focus:border-blue-500 focus:bg-white focus:ring-1 focus:ring-blue-500"
+          className="h-12 w-full rounded-xl border border-transparent bg-gray-100 pl-12 pr-12 text-[15px] text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-500 focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500"
         />
         {query && !isSearching && (
           <button
@@ -60,7 +60,7 @@ export default function SearchInput({
         )}
         {isSearching && (
           <div className="absolute right-4 top-0 flex h-full items-center">
-            <Loader2 className="h-4 w-4 animate-spin text-blue-500" />
+            <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
           </div>
         )}
       </div>

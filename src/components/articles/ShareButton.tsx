@@ -37,15 +37,13 @@ export default function ShareButton({ articleId, articleTitle, articleUrl, varia
       await navigator.clipboard.writeText(getUrl());
       setCopied(true);
       toast({
-        title: '링크 복사 완료!',
-        description: '아티클 링크가 클립보드에 복사되었습니다.',
+        title: '링크를 복사했어요',
       });
       setTimeout(() => setCopied(false), 2000);
       setShowMenu(false);
     } catch {
       toast({
-        title: '오류',
-        description: '링크 복사에 실패했습니다.',
+        title: '링크를 복사하지 못했어요',
         variant: 'destructive',
       });
     }
@@ -71,26 +69,34 @@ export default function ShareButton({ articleId, articleTitle, articleUrl, varia
   const shareOptions = (
     <div
       ref={menuRef}
-      className="absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800">
+      className="absolute bottom-full left-1/2 z-50 mb-2 -translate-x-1/2 rounded-xl border border-gray-200 bg-white p-2 shadow-lg dark:border-gray-700 dark:bg-gray-800"
+    >
       <div className="flex gap-1">
         <button
           onClick={handleCopyLink}
           className="flex flex-col items-center gap-1 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
-          title="링크 복사">
-          {copied ? <Check className="h-5 w-5 text-green-500" /> : <Copy className="h-5 w-5 text-gray-600 dark:text-gray-300" />}
+          title="링크 복사"
+        >
+          {copied ? (
+            <Check className="h-5 w-5 text-green-500" />
+          ) : (
+            <Copy className="h-5 w-5 text-gray-600 dark:text-gray-300" />
+          )}
           <span className="text-[10px] text-gray-500 dark:text-gray-400">{copied ? '복사됨' : '링크'}</span>
         </button>
         <button
           onClick={handleKakaoShare}
           className="flex flex-col items-center gap-1 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
-          title="카카오톡 공유">
+          title="카카오톡 공유"
+        >
           <MessageCircle className="h-5 w-5 text-yellow-500" />
           <span className="text-[10px] text-gray-500 dark:text-gray-400">카카오</span>
         </button>
         <button
           onClick={handleTwitterShare}
           className="flex flex-col items-center gap-1 rounded-lg p-2 transition-colors hover:bg-gray-100 dark:hover:bg-gray-700"
-          title="X (Twitter) 공유">
+          title="X (Twitter) 공유"
+        >
           <XIcon className="h-5 w-5 text-gray-800 dark:text-gray-200" />
           <span className="text-[10px] text-gray-500 dark:text-gray-400">X</span>
         </button>
@@ -107,8 +113,9 @@ export default function ShareButton({ articleId, articleTitle, articleUrl, varia
           size="sm"
           onClick={() => setShowMenu(!showMenu)}
           className={`group flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 ${
-            copied ? 'bg-green-50 text-green-600' : 'bg-gray-50 text-gray-600 hover:bg-blue-50 hover:text-blue-600'
-          }`}>
+            copied ? 'bg-brand-50 text-brand-700' : 'bg-gray-50 text-gray-600 hover:bg-brand-50 hover:text-brand-700'
+          }`}
+        >
           {copied ? (
             <Check className="h-4 w-4 text-green-500" />
           ) : (
@@ -128,8 +135,9 @@ export default function ShareButton({ articleId, articleTitle, articleUrl, varia
         size="sm"
         onClick={() => setShowMenu(!showMenu)}
         className={`group flex h-auto flex-col items-center gap-1 rounded-xl px-3 py-2 transition-all duration-200 hover:scale-105 ${
-          copied ? 'bg-green-50 text-green-600' : 'text-gray-500 hover:bg-blue-50 hover:text-blue-600'
-        }`}>
+          copied ? 'bg-brand-50 text-brand-700' : 'text-gray-500 hover:bg-brand-50 hover:text-brand-700'
+        }`}
+      >
         {copied ? (
           <Check className="h-5 w-5 text-green-500 transition-all duration-200" />
         ) : (

@@ -1,33 +1,37 @@
 'use client';
 
 import ProtectedRoute from '@/components/auth/ProtectedRoute';
+import SiteHeader from '@/components/header/SiteHeader';
 import ProfileSection from './components/ProfileSection';
 import PasswordChangeForm from './components/PasswordChangeForm';
 import LikedArticlesSection from './components/LikedArticlesSection';
 import RecentViewsSection from './components/RecentViewsSection';
 import NewsletterSection from './components/NewsletterSection';
 import DeleteAccountSection from './components/DeleteAccountSection';
-import Link from 'next/link';
 
 export default function MyPage() {
   return (
     <ProtectedRoute>
-      <div className="container mx-auto max-w-3xl px-4 py-6 sm:py-10">
-        <div className="mb-6">
-          <Link href="/" className="text-muted-foreground text-sm transition-colors hover:text-foreground">
-            &larr; 목록으로 돌아가기
-          </Link>
-          <h1 className="mt-4 text-xl font-bold">마이페이지</h1>
-        </div>
+      <SiteHeader />
+      <div className="mx-auto max-w-2xl px-5 pb-24 pt-10 sm:pt-14">
+        <ProfileSection />
 
-        <div className="space-y-5">
-          <ProfileSection />
-          <NewsletterSection />
-          <PasswordChangeForm />
+        <div className="mt-12 space-y-12">
           <LikedArticlesSection />
           <RecentViewsSection />
-          <DeleteAccountSection />
+
+          <section aria-labelledby="settings-title">
+            <h2 id="settings-title" className="text-[18px] font-bold text-gray-900">
+              설정
+            </h2>
+            <div className="mt-3 divide-y divide-gray-100 border-y border-gray-100">
+              <NewsletterSection />
+              <PasswordChangeForm />
+            </div>
+          </section>
         </div>
+
+        <DeleteAccountSection />
       </div>
     </ProtectedRoute>
   );

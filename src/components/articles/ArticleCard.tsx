@@ -67,10 +67,10 @@ export const ArticleCard = React.memo(function ArticleCard({
   return (
     <Link
       href={getArticleHref(article, selectedCategory)}
-      className="group flex w-full flex-col gap-3 rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-4"
+      className="group flex w-full flex-col gap-3 rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4"
     >
       {/* 썸네일 */}
-      <div className="relative aspect-video w-full overflow-hidden rounded-2xl bg-gray-100">
+      <div className="relative aspect-video w-full overflow-hidden rounded-[8px] bg-gray-100">
         {showImage ? (
           <Image
             src={preprocessThumbnail(article)}
@@ -91,7 +91,7 @@ export const ArticleCard = React.memo(function ArticleCard({
           />
         )}
         {/* 누르는 동안 살짝 어두워지는 덮개 */}
-        <div className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-black/[0.04] transition-colors duration-200 group-hover:bg-black/[0.03] group-active:bg-black/10" />
+        <div className="pointer-events-none absolute inset-0 rounded-[8px] ring-1 ring-inset ring-black/[0.04] transition-colors duration-200 group-hover:bg-black/[0.03] group-active:bg-black/10" />
 
         {isVideo && (
           <>

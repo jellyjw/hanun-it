@@ -5,10 +5,9 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { createClient } from '@/utils/supabase/client';
 import { DELETE_CONFIRM_PHRASE } from '@/lib/account-deletion';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { DotsLoader } from '@/components/ui/DotsLoader';
 import {
   Dialog,
   DialogContent,
@@ -44,7 +43,7 @@ export default function DeleteAccountSection() {
       const data = await response.json();
 
       if (!data.success) {
-        toast({ title: data.error || '탈퇴 처리에 실패했습니다.', variant: 'error' });
+        toast({ title: data.error || '탈퇴하지 못했어요', variant: 'error' });
         return;
       }
 
@@ -52,74 +51,71 @@ export default function DeleteAccountSection() {
       await createClient()
         .auth.signOut({ scope: 'local' })
         .catch(() => undefined);
-      toast({ title: '탈퇴가 완료되었습니다. 그동안 이용해주셔서 감사합니다.', variant: 'success' });
+      toast({ title: '탈퇴했어요. 그동안 이용해 주셔서 고마워요', variant: 'success' });
       window.location.href = '/';
     } catch (error) {
       console.error('회원 탈퇴 오류:', error);
-      toast({ title: '탈퇴 처리 중 오류가 발생했습니다.', variant: 'error' });
+      toast({ title: '탈퇴하지 못했어요', variant: 'error' });
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <Card>
-      <CardContent className="p-6">
-        <h3 className="text-sm font-semibold">회원 탈퇴</h3>
-        <p className="text-muted-foreground mt-1.5 text-sm">
-          탈퇴하면 계정과 작성한 댓글, 좋아요, 읽은 기록, 뉴스레터 구독이 모두 삭제되며 되돌릴 수 없습니다.
-        </p>
-        {isAdmin ? (
-          <p className="text-muted-foreground mt-3 text-xs">관리자 계정은 마이페이지에서 탈퇴할 수 없습니다.</p>
-        ) : (
-          <Button
-            variant="outline"
-            size="sm"
-            className="mt-4 border-red-200 text-red-600 hover:bg-red-50 hover:text-red-700 dark:border-red-900 dark:hover:bg-red-950"
-            onClick={() => {
-              setConfirmation('');
-              setOpen(true);
-            }}
-          >
-            회원 탈퇴
-          </Button>
-        )}
+    <div className="mt-16 text-center">
+      {isAdmin ? (
+        <p className="text-[13px] text-gray-400">관리자 계정은 여기서 탈퇴할 수 없어요.</p>
+      ) : (
+        <button
+          type="button"
+          className="text-[13px] text-gray-400 underline underline-offset-4 transition-colors hover:text-gray-600"
+          onClick={() => {
+            setConfirmation('');
+            setOpen(true);
+          }}
+        >
+          회원 탈퇴
+        </button>
+      )}
 
-        <Dialog open={open} onOpenChange={(next) => !loading && setOpen(next)}>
-          <DialogContent className="sm:max-w-md">
-            <DialogHeader>
-              <DialogTitle>정말 탈퇴하시겠어요?</DialogTitle>
-              <DialogDescription>
-                계정과 함께 작성한 댓글, 좋아요, 최근 본 글, 뉴스레터 구독 정보가 즉시 삭제됩니다. 삭제된 정보는 복구할
-                수 없습니다.
-              </DialogDescription>
-            </DialogHeader>
+      <Dialog open={open} onOpenChange={(next) => !loading && setOpen(next)}>
+        <DialogContent className="rounded-3xl p-7 text-left sm:max-w-[400px]">
+          <DialogHeader className="text-left">
+            <DialogTitle className="text-[20px] font-bold leading-snug">정말 탈퇴할까요?</DialogTitle>
+            <DialogDescription className="pt-1 text-[15px] leading-relaxed text-gray-500">
+              댓글, 좋아요, 읽은 기록, 뉴스레터 구독이 바로 지워지고 되돌릴 수 없어요.
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="deleteConfirm" className="text-muted-foreground text-xs">
-                확인을 위해 <span className="font-semibold text-foreground">{expected}</span> 를 입력해주세요.
-              </Label>
-              <Input
-                id="deleteConfirm"
-                value={confirmation}
-                onChange={(e) => setConfirmation(e.target.value)}
-                placeholder={expected}
-                autoComplete="off"
-                className="text-sm"
-              />
-            </div>
+          <div className="space-y-2">
+            <label htmlFor="deleteConfirm" className="block text-[13px] text-gray-600">
+              확인을 위해 <span className="font-semibold text-gray-900">{expected}</span>을(를) 입력해 주세요.
+            </label>
+            <Input
+              id="deleteConfirm"
+              value={confirmation}
+              onChange={(e) => setConfirmation(e.target.value)}
+              placeholder={expected}
+              autoComplete="off"
+              className="h-12 rounded-xl border-transparent bg-gray-50 px-4 text-[15px] focus-visible:border-red-400 focus-visible:bg-white focus-visible:ring-0 focus-visible:ring-offset-0"
+            />
+          </div>
 
-            <DialogFooter className="gap-2 sm:gap-0">
-              <Button variant="outline" size="sm" onClick={() => setOpen(false)} disabled={loading}>
-                취소
-              </Button>
-              <Button variant="destructive" size="sm" onClick={handleDelete} disabled={!matches || loading}>
-                {loading ? '탈퇴 처리 중...' : '탈퇴하기'}
-              </Button>
-            </DialogFooter>
-          </DialogContent>
-        </Dialog>
-      </CardContent>
-    </Card>
+          <DialogFooter className="mt-2 grid grid-cols-2 gap-2 sm:space-x-0">
+            <Button variant="secondary" size="lg" onClick={() => setOpen(false)} disabled={loading}>
+              취소
+            </Button>
+            <Button
+              size="lg"
+              className="bg-red-500 hover:bg-red-600 active:bg-red-700"
+              onClick={handleDelete}
+              disabled={!matches || loading}
+            >
+              {loading ? <DotsLoader label="탈퇴하는 중" tone="light" /> : '탈퇴하기'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
   );
 }

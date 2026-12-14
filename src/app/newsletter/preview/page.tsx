@@ -51,13 +51,11 @@ export default function NewsletterPreviewPage() {
   if (!user) {
     return (
       <div className="container mx-auto max-w-sm px-4 py-20 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-brand-100 dark:bg-brand-900/30">
           <Mail className="h-5 w-5 text-primary" />
         </div>
         <h1 className="mb-2 text-lg font-semibold">로그인이 필요합니다</h1>
-        <p className="mb-6 text-sm text-muted-foreground">
-          뉴스레터 미리보기를 확인하려면 로그인해주세요
-        </p>
+        <p className="mb-6 text-sm text-muted-foreground">뉴스레터 미리보기를 확인하려면 로그인해주세요</p>
         <Button asChild size="sm">
           <Link href="/login">로그인</Link>
         </Button>
@@ -77,18 +75,8 @@ export default function NewsletterPreviewPage() {
             <ArrowLeft className="h-4 w-4" />
             <span>돌아가기</span>
           </Link>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={fetchPreview}
-            disabled={loading}
-            className="h-8 text-xs"
-          >
-            {loading ? (
-              <Loader2 className="mr-1.5 h-3 w-3 animate-spin" />
-            ) : (
-              <RefreshCw className="mr-1.5 h-3 w-3" />
-            )}
+          <Button variant="ghost" size="sm" onClick={fetchPreview} disabled={loading} className="h-8 text-xs">
+            {loading ? <Loader2 className="mr-1.5 h-3 w-3 animate-spin" /> : <RefreshCw className="mr-1.5 h-3 w-3" />}
             새로고침
           </Button>
         </div>
@@ -117,11 +105,7 @@ export default function NewsletterPreviewPage() {
           </div>
         ) : (
           <div className="overflow-hidden rounded-xl bg-white shadow-sm">
-            <iframe
-              srcDoc={html}
-              className="min-h-[700px] w-full border-0"
-              title="Newsletter Preview"
-            />
+            <iframe srcDoc={html} className="min-h-[700px] w-full border-0" title="Newsletter Preview" />
           </div>
         )}
       </div>

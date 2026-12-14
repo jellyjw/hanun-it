@@ -62,9 +62,9 @@ export const WeeklyPopularSidebar = React.memo(function WeeklyPopularSidebar({ c
           <li key={article.id}>
             <Link
               href={`/articles/${article.id}`}
-              className="flex gap-3 rounded-2xl px-1 py-3 transition-colors duration-200 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+              className="flex gap-3 rounded-2xl px-1 py-3 transition-colors duration-200 hover:bg-gray-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
             >
-              <span className="w-5 shrink-0 text-[17px] font-bold tabular-nums text-blue-500">{index + 1}</span>
+              <span className="w-5 shrink-0 text-[17px] font-bold tabular-nums text-brand-600">{index + 1}</span>
               <span className="min-w-0 flex-1">
                 <span className="line-clamp-2 text-[15px] font-semibold leading-snug text-gray-900">
                   {article.title}

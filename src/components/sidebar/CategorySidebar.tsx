@@ -139,13 +139,13 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
               <div
                 className={`rounded-lg p-2 transition-all duration-300 ${
                   isSelected
-                    ? 'border border-blue-200 bg-blue-100'
-                    : 'border border-gray-200 bg-gray-100 group-hover:border-blue-200 group-hover:bg-blue-50'
+                    ? 'border border-brand-200 bg-brand-100'
+                    : 'border border-gray-200 bg-gray-100 group-hover:border-brand-200 group-hover:bg-brand-50'
                 }`}
               >
                 <Icon
                   className={`h-4 w-4 transition-colors duration-300 ${
-                    isSelected ? 'text-blue-600' : 'text-gray-600 group-hover:text-blue-500'
+                    isSelected ? 'text-brand-600' : 'text-gray-600 group-hover:text-brand-500'
                   }`}
                 />
               </div>
@@ -166,8 +166,8 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
                   variant="outline"
                   className={`text-xs font-medium transition-colors duration-300 ${
                     isSelected
-                      ? "bg-blue-50 text-blue-700 border-blue-200"
-                      : "bg-gray-50 text-gray-600 border-gray-300 group-hover:bg-blue-50 group-hover:text-blue-600 group-hover:border-blue-200"
+                      ? "bg-brand-50 text-brand-700 border-brand-200"
+                      : "bg-gray-50 text-gray-600 border-gray-300 group-hover:bg-brand-50 group-hover:text-brand-600 group-hover:border-brand-200"
                   }`}
                 >
                   {category.count}

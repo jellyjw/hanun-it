@@ -64,15 +64,15 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
         setIsSubscribed(true);
       } else {
         toast({
-          title: '구독 실패',
+          title: '구독하지 못했어요',
           description: data.error,
           variant: 'error',
         });
       }
     } catch (error) {
       toast({
-        title: '오류 발생',
-        description: '잠시 후 다시 시도해주세요.',
+        title: '연결이 불안정해요',
+        description: '잠시 후 다시 시도해 주세요.',
         variant: 'error',
       });
     } finally {
@@ -91,21 +91,20 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
       if (data.success) {
         setIsSubscribed(false);
         toast({
-          title: '구독 취소됨',
-          description: '뉴스레터 구독을 취소했어요.',
+          title: '구독을 취소했어요',
           variant: 'success',
         });
       } else {
         toast({
-          title: '구독 취소 실패',
+          title: '구독을 취소하지 못했어요',
           description: data.error,
           variant: 'error',
         });
       }
     } catch (error) {
       toast({
-        title: '오류 발생',
-        description: '잠시 후 다시 시도해주세요.',
+        title: '연결이 불안정해요',
+        description: '잠시 후 다시 시도해 주세요.',
         variant: 'error',
       });
     } finally {
@@ -139,7 +138,7 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
             type="button"
             onClick={handleSubscribe}
             disabled={actionLoading}
-            className="mt-5 h-12 w-full rounded-[14px] bg-blue-500 text-[16px] font-bold text-white transition-colors duration-200 hover:bg-blue-600 active:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
+            className="mt-5 h-12 w-full rounded-[14px] bg-brand-600 text-[16px] font-bold text-white transition-colors duration-200 hover:bg-brand-700 active:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-30"
           >
             {actionLoading ? '처리하고 있어요' : user ? '구독하기' : '로그인하고 구독하기'}
           </button>

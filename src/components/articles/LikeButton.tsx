@@ -44,9 +44,8 @@ export default function LikeButton({
   const handleLikeToggle = async () => {
     if (!user) {
       toast({
-        title: '로그인 필요',
-        description: '좋아요 기능을 사용하려면 로그인이 필요합니다.',
-        variant: 'destructive',
+        title: '로그인하면 좋아요를 누를 수 있어요',
+        variant: 'info',
       });
       return;
     }
@@ -61,9 +60,8 @@ export default function LikeButton({
     } catch (error) {
       console.error('좋아요 처리 중 오류:', error);
       toast({
-        title: '오류',
-        description: '좋아요 처리 중 오류가 발생했습니다.',
-        variant: 'destructive',
+        title: '좋아요를 반영하지 못했어요',
+        variant: 'error',
       });
     }
   };
@@ -79,7 +77,8 @@ export default function LikeButton({
           liked
             ? 'bg-red-50 text-red-600 hover:bg-red-100'
             : 'bg-gray-50 text-gray-600 hover:bg-red-50 hover:text-red-500'
-        }`}>
+        }`}
+      >
         <Heart
           className={`h-4 w-4 transition-all duration-200 ${
             liked ? 'fill-current text-red-500' : 'fill-none group-hover:fill-red-100'
@@ -98,7 +97,8 @@ export default function LikeButton({
       disabled={likeMutation.isPending || isLikeStatusLoading}
       className={`group flex h-auto flex-col items-center gap-1 rounded-xl px-3 py-2 transition-all duration-200 hover:scale-105 ${
         liked ? 'bg-red-50 text-red-600' : 'text-gray-500 hover:bg-red-50 hover:text-red-500'
-      }`}>
+      }`}
+    >
       <Heart
         className={`h-5 w-5 transition-all duration-200 ${
           liked ? 'scale-110 fill-current text-red-500' : 'fill-none group-hover:scale-110 group-hover:fill-red-100'

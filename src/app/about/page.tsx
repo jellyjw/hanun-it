@@ -49,7 +49,7 @@ export default function AboutPage() {
           <li>AI 요약은 이해를 돕기 위한 참고 자료이며, 정확한 내용은 원문을 기준으로 합니다.</li>
           <li>
             원문 작성자가 게시 중단을 요청하시면 확인 후 바로 내립니다. 요청은{' '}
-            <Link href="/contact" className="text-blue-600 underline underline-offset-4">
+            <Link href="/contact" className="text-brand-600 underline underline-offset-4">
               문의하기
             </Link>
             로 보내 주세요.

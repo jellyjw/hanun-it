@@ -113,7 +113,7 @@ export default function CommentList({ comments, isLoading, currentUserId, articl
         const isEditing = editingId === comment.id;
 
         return (
-          <div key={comment.id} className="flex items-start gap-3 pb-6 border-b last:border-b-0">
+          <div key={comment.id} className="flex items-start gap-3 border-b pb-6 last:border-b-0">
             {/* 기본 유저 프로필 아이콘 - 추후 구현 예정 */}
             {/* <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full bg-gray-200">
               <User className="h-5 w-5 text-gray-500" />
@@ -140,13 +140,15 @@ export default function CommentList({ comments, isLoading, currentUserId, articl
                   <div className="flex items-center gap-2">
                     <button
                       onClick={() => handleEditStart(comment)}
-                      className="text-sm text-gray-500 hover:text-gray-900 transition-colors">
+                      className="text-sm text-gray-500 transition-colors hover:text-gray-900"
+                    >
                       수정
                     </button>
                     <span className="text-gray-300">|</span>
                     <button
                       onClick={() => handleDelete(comment.id)}
-                      className="text-sm text-gray-500 hover:text-red-600 transition-colors">
+                      className="text-sm text-gray-500 transition-colors hover:text-red-600"
+                    >
                       삭제
                     </button>
                   </div>
@@ -174,7 +176,8 @@ export default function CommentList({ comments, isLoading, currentUserId, articl
                         onClick={handleEditCancel}
                         variant="outline"
                         size="sm"
-                        className="flex items-center gap-1">
+                        className="flex items-center gap-1"
+                      >
                         <X className="h-4 w-4" />
                         취소
                       </Button>
@@ -182,7 +185,8 @@ export default function CommentList({ comments, isLoading, currentUserId, articl
                         onClick={() => handleEditSave(comment.id)}
                         size="sm"
                         disabled={!editContent.trim()}
-                        className="flex items-center gap-1">
+                        className="flex items-center gap-1"
+                      >
                         <Save className="h-4 w-4" />
                         저장
                       </Button>
@@ -191,11 +195,11 @@ export default function CommentList({ comments, isLoading, currentUserId, articl
                 </div>
               ) : (
                 <>
-                  <p className="mb-3 whitespace-pre-wrap text-gray-800 leading-relaxed">{comment.content}</p>
+                  <p className="mb-3 whitespace-pre-wrap leading-relaxed text-gray-800">{comment.content}</p>
 
                   {/* 좋아요/싫어요/답글 버튼 - 추후 구현 예정 */}
                   {/* <div className="flex items-center gap-4">
-                    <button className="flex items-center gap-1 text-sm text-gray-600 hover:text-blue-600 transition-colors">
+                    <button className="flex items-center gap-1 text-sm text-gray-600 hover:text-brand-700 transition-colors">
                       <ThumbsUp className="h-4 w-4" />
                       <span className="font-medium">12</span>
                     </button>

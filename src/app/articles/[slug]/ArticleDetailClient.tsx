@@ -80,13 +80,13 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     onSuccess: (data) => {
       if (data.regenerated) {
         toast({
-          title: '✅ 요약이 생성되었습니다!',
+          title: '요약을 만들었어요',
           description: data.summary.substring(0, 100) + '...',
           variant: 'default',
         });
       } else {
         toast({
-          title: 'ℹ️ 요약이 이미 존재합니다',
+          title: '이미 요약이 있어요',
           variant: 'default',
         });
       }
@@ -94,7 +94,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     },
     onError: (error) => {
       toast({
-        title: '요약 생성 실패',
+        title: '요약을 만들지 못했어요',
         description: error.message,
         variant: 'error',
       });
@@ -355,8 +355,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               <>
                 <section className="mb-8 rounded-3xl bg-gray-50 p-6 sm:p-8" aria-labelledby="ai-summary-title">
                   <div className="mb-4 flex items-center gap-2">
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-blue-50">
-                      <Sparkles className="h-4 w-4 text-blue-500" aria-hidden="true" />
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50">
+                      <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
                     </span>
                     <h2 id="ai-summary-title" className="text-[17px] font-bold text-gray-900">
                       AI 요약
@@ -372,7 +372,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                         return (
                           <li key={index} className="flex gap-3 text-[17px] leading-[1.7] text-gray-800">
                             <span
-                              className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500"
+                              className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
                               aria-hidden="true"
                             />
                             <span>
@@ -419,7 +419,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               href={article.link}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-[15px] font-semibold text-blue-500 hover:bg-blue-50"
+              className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-[15px] font-semibold text-brand-600 hover:bg-brand-50"
             >
               원문에서 계속 읽기
               <ExternalLink size={16} aria-hidden="true" />

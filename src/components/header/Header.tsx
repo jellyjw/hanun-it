@@ -14,9 +14,9 @@ interface HeaderProps {
 
 // 토스 디자인 가이드의 버튼 위계: 주요 액션은 파란 채움, 보조 액션은 회색 채움. 높이 40px(M), 라운드 12px.
 const primaryBtn =
-  'inline-flex h-10 items-center justify-center rounded-xl bg-blue-500 px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-blue-600 active:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
+  'inline-flex h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2';
 const secondaryBtn =
-  'inline-flex h-10 items-center justify-center rounded-xl bg-gray-100 px-4 text-[15px] font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-200 active:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2';
+  'inline-flex h-10 items-center justify-center rounded-xl bg-gray-100 px-4 text-[15px] font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-200 active:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2';
 const adminBtn =
   'hidden h-8 items-center gap-1.5 rounded-[10px] bg-gray-100 px-3 text-[13px] font-semibold text-gray-700 transition-colors duration-200 hover:bg-gray-200 sm:inline-flex';
 
@@ -33,7 +33,7 @@ function HeaderShell({ children }: { children?: ReactNode }) {
         <Link
           href="/"
           aria-label="한눈IT 홈"
-          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
         >
           <Logo />
         </Link>

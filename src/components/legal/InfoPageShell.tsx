@@ -12,7 +12,7 @@ export function InfoPageShell({ title, subtitle, children }: InfoPageShellProps)
     <div className="min-h-screen bg-white text-gray-800">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 border-b border-gray-200 pb-6">
-          <Link href="/articles" className="text-sm font-medium text-blue-600 hover:text-blue-800">
+          <Link href="/articles" className="text-sm font-medium text-brand-600 hover:text-brand-800">
             &larr; 한눈IT 홈으로 돌아가기
           </Link>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">{title}</h1>

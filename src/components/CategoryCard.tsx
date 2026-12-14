@@ -30,11 +30,11 @@ export function CategoryCard({
       <CardContent className="p-6">
         <div className="mb-4 flex items-start justify-between">
           <div className="flex items-center space-x-3">
-            <div className="rounded-xl bg-gradient-to-r from-blue-100 to-blue-200 p-3 transition-all duration-300 group-hover:from-blue-200 group-hover:to-blue-300">
-              <Icon className="h-6 w-6 text-blue-600" />
+            <div className="rounded-xl bg-gradient-to-r from-brand-100 to-brand-200 p-3 transition-all duration-300 group-hover:from-brand-200 group-hover:to-brand-300">
+              <Icon className="h-6 w-6 text-brand-600" />
             </div>
             <div>
-              <h3 className="font-semibold text-gray-900 transition-colors duration-300 group-hover:text-blue-700">
+              <h3 className="font-semibold text-gray-900 transition-colors duration-300 group-hover:text-brand-700">
                 {title}
               </h3>
             </div>

@@ -77,13 +77,13 @@ const CommentSection = React.memo(function CommentSection({ articleId }: Comment
       {/* 헤더 */}
       <div className="mb-5 flex items-center gap-2">
         <h3 className="text-[20px] font-bold text-gray-900">댓글</h3>
-        <span className="text-[20px] font-bold tabular-nums text-blue-500">{commentsData?.pagination.total || 0}</span>
+        <span className="text-[20px] font-bold tabular-nums text-brand-600">{commentsData?.pagination.total || 0}</span>
       </div>
 
       {/* 댓글 작성 폼 */}
       {isAuthenticated ? (
         <form onSubmit={handleSubmitComment} className="mb-8">
-          <div className="rounded-2xl border border-transparent bg-gray-100 p-4 transition-colors focus-within:border-blue-500 focus-within:bg-white">
+          <div className="rounded-2xl border border-transparent bg-gray-100 p-4 transition-colors focus-within:border-brand-500 focus-within:bg-white">
             <Textarea
               value={newComment}
               onChange={handleCommentChange}
@@ -105,7 +105,7 @@ const CommentSection = React.memo(function CommentSection({ articleId }: Comment
           <p className="text-[15px] text-gray-700">로그인하면 댓글을 남길 수 있어요.</p>
           <a
             href="/auth/login"
-            className="inline-flex h-10 items-center rounded-xl bg-blue-500 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-blue-600"
+            className="inline-flex h-10 items-center rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-brand-700"
           >
             로그인하기
           </a>

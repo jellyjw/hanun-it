@@ -31,7 +31,7 @@ export const CategoryTabs = React.memo(function CategoryTabs({
               type="button"
               aria-pressed={active}
               onClick={() => onCategoryChange(key)}
-              className={`h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 ${
+              className={`h-10 whitespace-nowrap rounded-full px-4 text-[15px] font-semibold transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2 ${
                 active
                   ? 'bg-gray-900 text-white'
                   : 'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 active:bg-gray-100'
