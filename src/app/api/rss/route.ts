@@ -12,6 +12,9 @@ import { createRssParser } from '@/lib/rss/parser';
 
 const parser = createRssParser();
 
+/** 수집 1회당 출처별로 새로 넣는 최대 글 수 */
+const MAX_NEW_ITEMS_PER_SOURCE = 5;
+
 // RSS 아이템에서 직접 이미지 URL 추출
 function extractImageFromRssItem(item: any): string | null {
   // enclosure 태그 - rss-parser는 { url, type, length } 객체로 파싱
@@ -123,9 +126,15 @@ export async function GET(request: NextRequest) {
               }
               existing?.forEach((row: { link: string }) => existingLinks.add(row.link));
             }
-            const newItems = feed.items.filter(
-              (item: any) => item.link && !existingLinks.has(item.link) && !isSpamArticle(item),
-            );
+            // 한 번 수집할 때 출처마다 최신 글 MAX_NEW_ITEMS_PER_SOURCE개까지만 넣는다.
+            // GeekNews처럼 하루 수십 건 올라오는 피드가 목록을 덮지 않게 하고, 수집 CPU(썸네일 크롤링)도 줄인다.
+            const newItems = feed.items
+              .filter((item: any) => item.link && !existingLinks.has(item.link) && !isSpamArticle(item))
+              .sort(
+                (a: any, b: any) =>
+                  (Date.parse(b.isoDate || b.pubDate) || 0) - (Date.parse(a.isoDate || a.pubDate) || 0),
+              )
+              .slice(0, MAX_NEW_ITEMS_PER_SOURCE);
 
             // 썸네일 추출을 위한 Promise들을 수집하되, 실패해도 계속 진행
             const articlePromises = newItems.map(async (item: any) => {
