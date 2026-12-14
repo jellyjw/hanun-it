@@ -119,8 +119,12 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
   return (
     <div className={className}>
       <section className="rounded-3xl bg-gray-100 p-6" aria-labelledby="newsletter-title">
-        <h3 id="newsletter-title" className="text-[18px] font-bold tracking-tight text-gray-900">
+        <h3
+          id="newsletter-title"
+          className="flex items-center gap-1.5 text-[18px] font-bold tracking-tight text-gray-900"
+        >
           {NEWSLETTER_TITLE}
+          <span aria-hidden="true">💌</span>
         </h3>
         <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-gray-600">{NEWSLETTER_DESCRIPTION}</p>
 

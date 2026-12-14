@@ -22,7 +22,6 @@ const adminBtn =
 
 const NAV = [
   { href: '/articles', label: '아티클' },
-  { href: '/videos', label: '영상' },
   { href: '/about', label: '소개' },
 ];
 
