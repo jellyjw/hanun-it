@@ -60,7 +60,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (isCategory(slug)) {
     const categoryInfo = CATEGORY_INFO[slug];
     return {
-      title: `${categoryInfo.label} - ${categoryInfo.description} | 한눈IT`,
+      title: `${categoryInfo.label} - ${categoryInfo.description}`,
       description: `${categoryInfo.description}을 한눈에 모아보세요`,
       keywords: ['IT뉴스', '기술뉴스', '개발자뉴스', categoryInfo.label, slug],
       openGraph: {
@@ -84,13 +84,14 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     };
   }
 
+  // <title>은 루트 레이아웃 template('%s | 한눈IT')이 접미사를 붙인다. OG·트위터 제목에만 직접 붙인다.
   const title = `${article.title} | 한눈IT`;
   const description = article.description || article.title;
   const ogImageUrl = `https://hanun-it.com/api/og?title=${encodeURIComponent(article.title)}&source=${encodeURIComponent(article.source_name)}&category=${encodeURIComponent(article.category)}`;
   const articleUrl = getArticleUrl(slug);
 
   return {
-    title,
+    title: article.title,
     description,
     keywords: [
       'IT뉴스',

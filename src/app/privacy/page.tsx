@@ -2,8 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
-  title: '개인정보처리방침 | 한눈IT',
+  title: '개인정보처리방침',
   description: '한눈IT 서비스의 개인정보처리방침 및 구글 애드센스 광고 쿠키 정책 안내입니다.',
+  alternates: { canonical: 'https://hanun-it.com/privacy' },
   robots: {
     index: true,
     follow: true,

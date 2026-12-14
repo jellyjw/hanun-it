@@ -380,7 +380,9 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
 
           <div className="prose prose-lg prose-gray dark:prose-invert max-w-none">
             {showAiSummary ? (
-              // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 본문 일부 미리보기 + 원문 링크 + 광고
+              // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 원문 링크 + 광고.
+              // 광고가 붙는 화면에는 원문 본문을 옮겨 싣지 않는다(요약과 같은 내용이 남의 글로 한 번 더 나오면
+              // 애드센스가 복제·저가치 콘텐츠로 본다).
               <>
                 {/* AI 요약 섹션 */}
                 <div className="mb-8">
@@ -413,8 +415,6 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     </div>
                   </div>
                 </div>
-
-                <ContentPreview html={article.content} />
 
                 <Separator className="mb-8" />
 

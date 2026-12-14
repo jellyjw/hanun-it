@@ -10,7 +10,7 @@ const base = {
   summary: AI_SUMMARY,
   is_domestic: true,
   category: 'news',
-  source_name: 'GeekNews',
+  source_name: '토스 기술블로그',
 };
 
 describe('hasOriginalSummary', () => {
@@ -35,6 +35,10 @@ describe('hasOriginalSummary', () => {
     expect(hasOriginalSummary({ ...base, is_domestic: false })).toBe(false);
     expect(hasOriginalSummary({ ...base, category: 'it-news' })).toBe(false);
     expect(hasOriginalSummary({ ...base, source_name: '티빙 기술블로그' })).toBe(false);
+  });
+
+  it('GeekNews처럼 원래 요약 서비스인 출처는 AI 요약이 있어도 제외한다', () => {
+    expect(hasOriginalSummary({ ...base, source_name: 'GeekNews' })).toBe(false);
   });
 });
 

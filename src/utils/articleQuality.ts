@@ -16,6 +16,13 @@
  */
 export const EXCLUDED_SOURCE_NAMES = ['티빙 기술블로그'];
 
+/**
+ * 글은 계속 보여주지만 광고·검색 색인·사이트맵에서는 빼는 출처.
+ * GeekNews(news.hada.io)는 그 자체가 해외 글을 한국어로 요약해 주는 서비스라, 한눈IT의 AI 요약은
+ * "남의 요약을 다시 쓴 글"이 되어 자체 콘텐츠로 볼 수 없다(애드센스 "가치가 낮은 콘텐츠").
+ */
+export const SECONDHAND_SUMMARY_SOURCE_NAMES = ['GeekNews'];
+
 /** Supabase `.not('source_name', 'in', ...)` 필터에 넣을 값 */
 export const EXCLUDED_SOURCES_FILTER = `(${EXCLUDED_SOURCE_NAMES.map((n) => `"${n}"`).join(',')})`;
 
@@ -41,6 +48,7 @@ export function hasOriginalSummary(article: QualityCheckable | null | undefined)
   if (article.category === 'it-news') return false;
   if (!article.is_domestic) return false;
   if (article.source_name && EXCLUDED_SOURCE_NAMES.includes(article.source_name)) return false;
+  if (article.source_name && SECONDHAND_SUMMARY_SOURCE_NAMES.includes(article.source_name)) return false;
 
   const summary = normalize(article.summary);
   if (summary.length < MIN_SUMMARY_LENGTH) return false;
