@@ -1,0 +1,118 @@
+/* 한눈IT 블로그 본문(마크다운 렌더 결과). 공개 화면과 관리자 미리보기가 같이 쓴다. */
+.post-content {
+  color: #333d4b;
+  font-size: 17px;
+  line-height: 1.8;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+.post-content > * + * {
+  margin-top: 1.25em;
+}
+.post-content h1,
+.post-content h2,
+.post-content h3,
+.post-content h4 {
+  color: #191f28;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+}
+.post-content h1 {
+  margin-top: 2.2em;
+  font-size: 1.75em;
+}
+.post-content h2 {
+  margin-top: 2em;
+  font-size: 1.45em;
+}
+.post-content h3 {
+  margin-top: 1.8em;
+  font-size: 1.2em;
+}
+.post-content h4 {
+  margin-top: 1.6em;
+  font-size: 1.05em;
+}
+.post-content > :first-child {
+  margin-top: 0;
+}
+.post-content a {
+  color: #3182f6;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.post-content strong {
+  color: #191f28;
+  font-weight: 700;
+}
+.post-content ul,
+.post-content ol {
+  padding-left: 1.4em;
+}
+.post-content ul {
+  list-style: disc;
+}
+.post-content ol {
+  list-style: decimal;
+}
+.post-content li + li {
+  margin-top: 0.35em;
+}
+.post-content blockquote {
+  border-left: 4px solid #3182f6;
+  background: #f9fafb;
+  border-radius: 0 12px 12px 0;
+  padding: 0.9em 1.2em;
+  color: #4e5968;
+}
+.post-content img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-left: auto;
+  margin-right: auto;
+  border-radius: 12px;
+}
+.post-content hr {
+  border: 0;
+  border-top: 1px solid #e5e8eb;
+  margin: 2.5em 0;
+}
+.post-content :not(pre) > code {
+  background: #f2f4f6;
+  color: #e5484d;
+  border-radius: 6px;
+  padding: 0.15em 0.4em;
+  font-size: 0.88em;
+}
+.post-content pre {
+  overflow-x: auto;
+  border-radius: 12px;
+  background: #f9fafb;
+  border: 1px solid #e5e8eb;
+  padding: 1em 1.2em;
+  font-size: 14px;
+  line-height: 1.65;
+}
+.post-content pre code {
+  background: transparent;
+  padding: 0;
+}
+.post-content table {
+  display: block;
+  width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 15px;
+}
+.post-content th,
+.post-content td {
+  border: 1px solid #e5e8eb;
+  padding: 0.5em 0.8em;
+  text-align: left;
+}
+.post-content th {
+  background: #f9fafb;
+  font-weight: 600;
+}

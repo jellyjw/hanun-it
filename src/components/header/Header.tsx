@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Suspense } from 'react';
 
 interface HeaderProps {
-  handleRefreshRSS: () => Promise<void>;
+  handleRefreshRSS?: () => Promise<void>;
   handleExtractThumbnails?: () => Promise<void>;
   handleRefreshITNews?: () => Promise<void>;
 }

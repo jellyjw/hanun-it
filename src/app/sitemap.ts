@@ -1,6 +1,7 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { EXCLUDED_SOURCES_FILTER, hasOriginalSummary } from '@/utils/articleQuality';
+import { getPublishedPosts, isIndexablePost } from '@/lib/posts';
 
 // 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
 export const revalidate = 86400;
@@ -48,7 +49,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.7,
         })) || [];
 
-    return [...staticPages, ...articlePages];
+    // 운영자가 직접 쓴 블로그 글(자체 콘텐츠). 너무 짧은 글은 noindex라 넣지 않는다.
+    const posts = (await getPublishedPosts(supabase, 1000)).filter(isIndexablePost);
+    const blogPages: MetadataRoute.Sitemap = posts.length
+      ? [
+          { url: `${baseUrl}/blog`, lastModified: posts[0].updated_at, changeFrequency: 'weekly', priority: 0.9 },
+          ...posts.map((post) => ({
+            url: `${baseUrl}/blog/${post.slug}`,
+            lastModified: post.updated_at,
+            changeFrequency: 'monthly' as const,
+            priority: 0.8,
+          })),
+        ]
+      : [];
+
+    return [...staticPages, ...blogPages, ...articlePages];
   } catch (error) {
     console.error('Error generating sitemap:', error);
     return staticPages;
