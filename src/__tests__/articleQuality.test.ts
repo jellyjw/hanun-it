@@ -42,13 +42,16 @@ describe('isSpamArticle', () => {
   it('flags phone-number and known spam titles', () => {
     expect(isSpamArticle({ title: '09363843642شماره خاله #شماره خاله# تهران' })).toBe(true);
     expect(isSpamArticle({ title: 'Call 0912 345 6789 now' })).toBe(true);
-    expect(isSpamArticle({ title: '#a #b #c #d promo' })).toBe(true);
+    expect(isSpamArticle({ title: 'همسریابی حلال تهران09361534393' })).toBe(true);
+    expect(isSpamArticle({ title: '09013027390' })).toBe(true);
   });
 
   it('keeps normal tech titles', () => {
     expect(isSpamArticle({ title: 'Rebuilding a tokenizer for Indian languages in a 1.57B model' })).toBe(false);
     expect(isSpamArticle({ title: 'Reading the CVSS 3.1 Score for CVE-2026-78700' })).toBe(false);
     expect(isSpamArticle({ title: 'React 19 출시 2026-12-14 정리' })).toBe(false);
+    expect(isSpamArticle({ title: '🌐_Network_IO_Performance_Optimization[20260105212831]' })).toBe(false);
+    expect(isSpamArticle({ title: '#javascript #react #webdev #beginners tips' })).toBe(false);
     expect(isSpamArticle({ title: '' })).toBe(false);
   });
 });

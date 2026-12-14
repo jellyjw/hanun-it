@@ -53,15 +53,16 @@ export function hasOriginalSummary(article: QualityCheckable | null | undefined)
 
 /**
  * 공개 태그 피드(Medium - Programming 등)에 섞여 들어오는 스팸 글 판별.
- * 전화번호처럼 긴 숫자열이나 알려진 스팸 문구가 제목에 있으면 수집하지 않는다.
+ * 2026-12 기준 DB에 쌓인 스팸 487건은 모두 이란 휴대전화 번호(09로 시작)나 페르시아어 홍보 문구였다.
+ * Dev.to 제목의 타임스탬프(예: [20260105212831])나 CVE 번호는 0으로 시작하지 않아 걸리지 않는다.
  */
-const SPAM_PATTERNS = [/\d[\d ]{8,}\d/, /شماره\s*خاله/, /(#[^\s#]+\s*){4,}/];
+const PHONE_LIKE = /(?:^|[^\d])(0[\d ]{9,}\d)/;
+const PERSIAN_SPAM = /شماره\s*خاله|همسریابی/;
 
 export function isSpamArticle(article: { title?: string | null } | null | undefined): boolean {
   const title = normalize(article?.title);
   if (!title) return false;
-  // 숫자 패턴은 연도·버전과 헷갈리지 않게 숫자만 10자리 이상(공백만 허용)일 때만 본다.
-  const digitRun = title.match(SPAM_PATTERNS[0]);
-  if (digitRun && digitRun[0].replace(/\D/g, '').length >= 10) return true;
-  return SPAM_PATTERNS.slice(1).some((re) => re.test(title));
+  if (PERSIAN_SPAM.test(title)) return true;
+  const phone = title.match(PHONE_LIKE);
+  return !!phone && phone[1].replace(/\D/g, '').length >= 10;
 }
