@@ -5,7 +5,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
-import { MessageCircle, Send, AlertCircle } from 'lucide-react';
+import { MessageCircle, Send } from 'lucide-react';
 import CommentList from '@/components/comments/CommentList';
 import { CommentsResponse, CreateCommentRequest } from '@/types/comments';
 
@@ -73,52 +73,42 @@ const CommentSection = React.memo(function CommentSection({ articleId }: Comment
   };
 
   return (
-    <div className="mt-8 border-t pt-8">
+    <div>
       {/* 헤더 */}
-      <div className="mb-6 flex items-center gap-2">
-        <h3 className="text-2xl font-bold text-gray-900">Comments</h3>
-        <span className="flex h-6 min-w-[1.5rem] items-center justify-center rounded-full bg-green-500 px-2 text-sm font-semibold text-white">
-          {commentsData?.pagination.total || 0}
-        </span>
+      <div className="mb-5 flex items-center gap-2">
+        <h3 className="text-[20px] font-bold text-gray-900">댓글</h3>
+        <span className="text-[20px] font-bold tabular-nums text-blue-500">{commentsData?.pagination.total || 0}</span>
       </div>
 
       {/* 댓글 작성 폼 */}
       {isAuthenticated ? (
         <form onSubmit={handleSubmitComment} className="mb-8">
-          <div className="rounded-lg border border-gray-200 bg-gray-50 p-4 transition-all hover:border-gray-300 focus-within:border-gray-400 focus-within:bg-white">
+          <div className="rounded-2xl border border-transparent bg-gray-100 p-4 transition-colors focus-within:border-blue-500 focus-within:bg-white">
             <Textarea
               value={newComment}
               onChange={handleCommentChange}
-              placeholder="댓글을 작성해주세요"
+              placeholder="이 글에 대한 생각을 남겨 주세요"
               className="min-h-[120px] resize-none border-0 bg-transparent p-0 text-base placeholder:text-gray-400 focus-visible:ring-0"
               disabled={isSubmitting}
               maxLength={255}
             />
             <div className="mt-3 flex items-center justify-between border-t border-gray-200 pt-3">
-              <span className="text-sm text-gray-500">
-                {newComment.length}/255
-              </span>
-              <Button
-                type="submit"
-                disabled={!newComment.trim() || isSubmitting}
-                className="bg-gray-900 px-6 py-2 font-medium text-white hover:bg-gray-800 disabled:bg-gray-300 disabled:text-gray-500 transition-colors">
+              <span className="text-sm text-gray-500">{newComment.length}/255</span>
+              <Button type="submit" disabled={!newComment.trim() || isSubmitting} className="px-5">
                 등록
               </Button>
             </div>
           </div>
         </form>
       ) : (
-        <div className="mb-8 rounded-lg border border-yellow-200 bg-yellow-50 p-4">
-          <div className="flex items-center gap-2 text-yellow-800">
-            <AlertCircle className="h-5 w-5" />
-            <p>
-              댓글을 작성하려면{' '}
-              <a href="/auth/login" className="text-blue-600 hover:underline">
-                로그인
-              </a>
-              이 필요합니다.
-            </p>
-          </div>
+        <div className="mb-8 flex flex-col items-start justify-between gap-3 rounded-2xl bg-gray-50 p-5 sm:flex-row sm:items-center">
+          <p className="text-[15px] text-gray-700">로그인하면 댓글을 남길 수 있어요.</p>
+          <a
+            href="/auth/login"
+            className="inline-flex h-10 items-center rounded-xl bg-blue-500 px-4 text-[15px] font-semibold text-white transition-colors hover:bg-blue-600"
+          >
+            로그인하기
+          </a>
         </div>
       )}
 
