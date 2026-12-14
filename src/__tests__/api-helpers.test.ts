@@ -41,11 +41,29 @@ describe('checkIsAdmin', () => {
     expect(result).toBe(false);
   });
 
-  it('returns true when user has admin role in metadata', async () => {
+  it('returns true when user has admin role in app_metadata', async () => {
+    const supabase = createMockSupabase({
+      email: 'user@example.com',
+      app_metadata: { role: 'admin' },
+    });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const result = await checkIsAdmin(supabase as any);
+    expect(result).toBe(true);
+  });
+
+  it('ignores admin role in user_metadata because users can edit it themselves', async () => {
     const supabase = createMockSupabase({
       email: 'user@example.com',
       user_metadata: { role: 'admin' },
     });
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const result = await checkIsAdmin(supabase as any);
+    expect(result).toBe(false);
+  });
+
+  it('matches ADMIN_EMAILS case-insensitively', async () => {
+    process.env.ADMIN_EMAILS = 'Admin@Test.com';
+    const supabase = createMockSupabase({ email: 'admin@test.com', user_metadata: {} });
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const result = await checkIsAdmin(supabase as any);
     expect(result).toBe(true);
