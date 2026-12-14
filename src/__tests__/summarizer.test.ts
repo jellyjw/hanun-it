@@ -58,12 +58,16 @@ const rows = [
 describe('summarizePendingArticles', () => {
   it('순서대로 요약하고 저장하며, 요약 실패 기사는 발췌로 채운다', async () => {
     const { client, updates } = fakeSupabase(rows);
-    const summarize = vi.fn().mockResolvedValueOnce('A 요약').mockResolvedValueOnce('').mockResolvedValueOnce('C 요약');
+    const summarize = vi
+      .fn()
+      .mockResolvedValueOnce({ summary: 'A 요약', insight: null })
+      .mockResolvedValueOnce({ summary: '', insight: null })
+      .mockResolvedValueOnce({ summary: 'C 요약', insight: null });
     const onSummarized = vi.fn();
 
     const result = await summarizePendingArticles(
       client,
-      { summarizeArticle: summarize } as unknown as ArticleSummarizer,
+      { summarizeWithInsight: summarize } as unknown as ArticleSummarizer,
       { intervalMs: 0, onSummarized },
     );
 
@@ -78,11 +82,14 @@ describe('summarizePendingArticles', () => {
 
   it('일일 한도에 걸리면 나머지는 다음 실행으로 남긴다', async () => {
     const { client, updates } = fakeSupabase(rows);
-    const summarize = vi.fn().mockResolvedValueOnce('A 요약').mockRejectedValueOnce(parseRateLimitError(PER_DAY_429));
+    const summarize = vi
+      .fn()
+      .mockResolvedValueOnce({ summary: 'A 요약', insight: null })
+      .mockRejectedValueOnce(parseRateLimitError(PER_DAY_429));
 
     const result = await summarizePendingArticles(
       client,
-      { summarizeArticle: summarize } as unknown as ArticleSummarizer,
+      { summarizeWithInsight: summarize } as unknown as ArticleSummarizer,
       { intervalMs: 0 },
     );
 
@@ -97,11 +104,15 @@ describe('summarizePendingArticles', () => {
     const summarize = vi
       .fn()
       .mockRejectedValueOnce(parseRateLimitError(PER_MINUTE_429))
-      .mockResolvedValueOnce('A 요약');
+      .mockResolvedValueOnce({ summary: 'A 요약', insight: null });
 
-    const promise = summarizePendingArticles(client, { summarizeArticle: summarize } as unknown as ArticleSummarizer, {
-      intervalMs: 0,
-    });
+    const promise = summarizePendingArticles(
+      client,
+      { summarizeWithInsight: summarize } as unknown as ArticleSummarizer,
+      {
+        intervalMs: 0,
+      },
+    );
     await vi.runAllTimersAsync();
     const result = await promise;
     vi.useRealTimers();

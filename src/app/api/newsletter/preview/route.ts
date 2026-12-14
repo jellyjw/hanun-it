@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { generateNewsletterHtml } from '@/lib/newsletter-template';
 import { NewsletterArticle } from '@/types/newsletter';
+import { getRecentPublishedPick, toNewsletterPick } from '@/lib/picks';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hanun-it.com';
 
@@ -16,10 +17,7 @@ export async function GET(request: NextRequest) {
     } = await supabase.auth.getUser();
 
     if (authError || !user) {
-      return NextResponse.json(
-        { success: false, error: '로그인이 필요합니다.' },
-        { status: 401 }
-      );
+      return NextResponse.json({ success: false, error: '로그인이 필요합니다.' }, { status: 401 });
     }
 
     // 날짜 설정
@@ -51,9 +49,7 @@ export async function GET(request: NextRequest) {
       .limit(10);
 
     // 새 아티클과 중복되지 않는 인기 아티클만 선택
-    const popularArticles = (allPopular || [])
-      .filter((a) => !newArticleIds.includes(a.id))
-      .slice(0, 3);
+    const popularArticles = (allPopular || []).filter((a) => !newArticleIds.includes(a.id)).slice(0, 3);
 
     const newArticlesList: NewsletterArticle[] = (newArticles || []).map((a) => ({
       id: a.id,
@@ -83,7 +79,8 @@ export async function GET(request: NextRequest) {
     const html = generateNewsletterHtml(
       newArticlesList,
       popularArticlesList,
-      unsubscribeUrl
+      unsubscribeUrl,
+      toNewsletterPick(await getRecentPublishedPick(supabase)),
     );
 
     // HTML 직접 반환
@@ -94,9 +91,6 @@ export async function GET(request: NextRequest) {
     });
   } catch (error) {
     console.error('Newsletter preview error:', error);
-    return NextResponse.json(
-      { success: false, error: '미리보기 생성에 실패했습니다.' },
-      { status: 500 }
-    );
+    return NextResponse.json({ success: false, error: '미리보기 생성에 실패했습니다.' }, { status: 500 });
   }
 }

@@ -17,7 +17,7 @@ async function generateUnsubscribeToken(userId: string): Promise<string> {
     new TextEncoder().encode(UNSUBSCRIBE_SECRET),
     { name: 'HMAC', hash: 'SHA-256' },
     false,
-    ['sign']
+    ['sign'],
   );
   const sig = await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(userId));
   const hex = Array.from(new Uint8Array(sig))
@@ -79,6 +79,50 @@ function truncate(text: string, max: number): string {
   return text.length > max ? text.slice(0, max) + '...' : text;
 }
 
+function escapeHtml(text: string): string {
+  return (text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/** 운영자가 고르고 추천 이유를 쓴 '이번 주 한눈 픽'. 있으면 메일 맨 위에 싣는다. */
+function renderPickSection(pick: NewsletterPick | null): string {
+  if (!pick || pick.entries.length === 0) return '';
+  const items = pick.entries
+    .map(
+      (entry, i) => `
+      <tr>
+        <td style="padding: 14px 0; ${i === pick.entries.length - 1 ? '' : 'border-bottom: 1px solid #F3F4F6;'}">
+          <a href="${SITE_URL}/articles/${entry.id}" style="text-decoration: none; display: block;">
+            <p style="margin: 0 0 2px; font-size: 12px; color: ${COLORS.textMuted};">${String(i + 1).padStart(2, '0')} · ${escapeHtml(entry.source_name)}</p>
+            <p style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: ${COLORS.text}; line-height: 1.45;">${escapeHtml(entry.title)}</p>
+            <p style="margin: 0; font-size: 13px; color: #4B5563; line-height: 1.6;">${escapeHtml(truncate(entry.comment, 220))}</p>
+          </a>
+        </td>
+      </tr>`,
+    )
+    .join('');
+  return `
+    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #FFFFFF; border-radius: 12px; overflow: hidden;">
+      <tr>
+        <td style="padding: 18px 16px 4px;">
+          <p style="margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #3B82F6;">이번 주 한눈 픽</p>
+          <p style="margin: 0; font-size: 17px; font-weight: 700; color: ${COLORS.text};">${escapeHtml(pick.title)}</p>
+          ${pick.intro ? `<p style="margin: 8px 0 0; font-size: 13px; color: ${COLORS.textSecondary}; line-height: 1.6;">${escapeHtml(truncate(pick.intro, 300))}</p>` : ''}
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 0 16px 6px;">
+          <table style="width: 100%; border-collapse: collapse;">${items}</table>
+        </td>
+      </tr>
+      <tr>
+        <td style="padding: 4px 16px 18px;">
+          <a href="${SITE_URL}/picks/${pick.slug}" style="font-size: 13px; font-weight: 600; color: #3B82F6; text-decoration: none;">웹에서 전체 보기 &rarr;</a>
+        </td>
+      </tr>
+    </table>
+  `;
+}
+
 function renderArticleCard(article: Article, showViews: boolean, isLast: boolean): string {
   const url = `${SITE_URL}/articles/${article.id}`;
   const borderStyle = isLast ? '' : 'border-bottom: 1px solid #F3F4F6;';
@@ -124,7 +168,53 @@ function renderSection(title: string, articles: Article[], showViews: boolean): 
   `;
 }
 
-function generateHtml(newArticles: Article[], popularArticles: Article[], unsubscribeUrl: string): string {
+interface NewsletterPick {
+  slug: string;
+  title: string;
+  intro: string;
+  entries: { id: string; title: string; source_name: string; comment: string }[];
+}
+
+/** 최근 8일 안에 공개된 한눈 픽(src/lib/picks.ts getRecentPublishedPick과 같은 기준). 없거나 테이블이 없으면 null. */
+// deno-lint-ignore no-explicit-any
+async function getRecentPick(supabase: any): Promise<NewsletterPick | null> {
+  const since = new Date(Date.now() - 8 * 86_400_000).toISOString();
+  const { data: pick, error } = await supabase
+    .from('weekly_picks')
+    .select('slug, title, intro, items')
+    .eq('status', 'published')
+    .gte('published_at', since)
+    .order('published_at', { ascending: false })
+    .limit(1)
+    .maybeSingle();
+  if (error || !pick) return null;
+  const items: { article_id: string; comment: string }[] = Array.isArray(pick.items) ? pick.items : [];
+  if (items.length === 0) return null;
+  const { data: articles } = await supabase
+    .from('articles')
+    .select('id, title, source_name')
+    .in(
+      'id',
+      items.map((i) => i.article_id),
+    );
+  // deno-lint-ignore no-explicit-any
+  const byId = new Map((articles ?? []).map((a: any) => [String(a.id), a]));
+  const entries = items
+    .map((i) => {
+      // deno-lint-ignore no-explicit-any
+      const a: any = byId.get(String(i.article_id));
+      return a ? { id: String(a.id), title: a.title, source_name: a.source_name, comment: i.comment } : null;
+    })
+    .filter((e): e is NewsletterPick['entries'][number] => !!e);
+  return entries.length ? { slug: pick.slug, title: pick.title, intro: pick.intro ?? '', entries } : null;
+}
+
+function generateHtml(
+  newArticles: Article[],
+  popularArticles: Article[],
+  unsubscribeUrl: string,
+  pick: NewsletterPick | null = null,
+): string {
   const today = new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' });
 
   return `
@@ -151,6 +241,7 @@ function generateHtml(newArticles: Article[], popularArticles: Article[], unsubs
               <p style="margin: 0; font-size: 12px; color: #6B7280;">국내 IT 기업들의 기술 블로그를 모았어요</p>
             </td>
           </tr>
+          <tr><td>${renderPickSection(pick)}</td></tr>
           <tr><td>${renderSection('신규 아티클', newArticles, false)}</td></tr>
           <tr><td>${renderSection('인기 아티클 TOP 3', popularArticles, true)}</td></tr>
           <tr>
@@ -210,9 +301,11 @@ serve(async (req) => {
       .order('view_count', { ascending: false })
       .limit(10);
 
-    const popularArticles = (allPopular || [])
-      .filter((a) => !newArticleIds.includes(a.id))
-      .slice(0, 3);
+    const popularArticles = (allPopular || []).filter((a) => !newArticleIds.includes(a.id)).slice(0, 3);
+
+    // 이번 주 한눈 픽(있으면 맨 위에 싣고 제목도 픽 제목으로)
+    const pick = await getRecentPick(supabase);
+    const subject = pick ? `[한눈IT] ${pick.title}` : generateEmailSubject();
 
     // 활성 구독자 조회
     const { data: subscribers } = await supabase
@@ -233,19 +326,19 @@ serve(async (req) => {
       if (index > 0) await new Promise((r) => setTimeout(r, SEND_INTERVAL_MS));
       const token = await generateUnsubscribeToken(subscriber.user_id);
       const unsubscribeUrl = `${SITE_URL}/api/newsletter/unsubscribe?token=${token}`;
-      const html = generateHtml(newArticles || [], popularArticles, unsubscribeUrl);
+      const html = generateHtml(newArticles || [], popularArticles, unsubscribeUrl, pick);
 
       try {
         const res = await fetch('https://api.resend.com/emails', {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'Authorization': `Bearer ${RESEND_API_KEY}`,
+            Authorization: `Bearer ${RESEND_API_KEY}`,
           },
           body: JSON.stringify({
             from: '한눈IT <newsletter@hanun-it.com>',
             to: subscriber.email,
-            subject: generateEmailSubject(),
+            subject,
             html,
           }),
         });
@@ -274,12 +367,12 @@ serve(async (req) => {
         failedCount,
         errors: [...new Set(errors)],
       }),
-      { headers: { 'Content-Type': 'application/json' } }
+      { headers: { 'Content-Type': 'application/json' } },
     );
   } catch (error) {
-    return new Response(
-      JSON.stringify({ success: false, error: String(error) }),
-      { status: 500, headers: { 'Content-Type': 'application/json' } }
-    );
+    return new Response(JSON.stringify({ success: false, error: String(error) }), {
+      status: 500,
+      headers: { 'Content-Type': 'application/json' },
+    });
   }
 });

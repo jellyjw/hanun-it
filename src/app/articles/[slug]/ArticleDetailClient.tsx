@@ -10,6 +10,7 @@ import { Badge } from '@/components/ui/badge';
 import { ArticleSkeleton } from '@/components/skeleton/ArticleSkeleton';
 import LikeButton from '@/components/articles/LikeButton';
 import ShareButton from '@/components/articles/ShareButton';
+import ArticleInsightPanel from '@/components/articles/ArticleInsightPanel';
 import { useLikeStatus } from '@/hooks/useLikeStatus';
 import { useGetArticle } from '@/hooks/useGetArticle';
 import { Header } from '@/components/header/Header';
@@ -392,8 +393,10 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                         <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 via-cyan-400 to-blue-500">
                           <Sparkles className="h-3.5 w-3.5 text-white" />
                         </div>
-                        <h2 className="text-sm font-semibold text-gray-900">AI 요약</h2>
+                        <h2 className="text-sm font-semibold text-gray-900">한눈 해설</h2>
                       </div>
+
+                      <ArticleInsightPanel insight={article.insight} content={article.content} />
 
                       <ul className="list-disc space-y-2 pl-5">
                         {(article.summary as string)
@@ -410,7 +413,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                           })}
                       </ul>
                       <p className="mt-4 text-xs text-gray-400">
-                        한눈IT가 원문을 AI로 요약한 내용입니다. 정확한 내용은 원문에서 확인해 주세요.
+                        한눈IT가 원문을 AI로 요약·분석한 내용입니다. 정확한 내용은 원문에서 확인해 주세요.
                       </p>
                     </div>
                   </div>

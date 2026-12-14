@@ -6,6 +6,7 @@ import { checkRateLimit } from '@/lib/rate-limit';
 import { generateUnsubscribeToken } from '@/lib/newsletter-token';
 import { generateNewsletterHtml } from '@/lib/newsletter-template';
 import { NewsletterArticle } from '@/types/newsletter';
+import { getRecentPublishedPick, toNewsletterPick } from '@/lib/picks';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hanun-it.com';
 
@@ -114,6 +115,10 @@ export async function POST(request: NextRequest) {
       link: a.link,
     }));
 
+    // 이번 주 한눈 픽(최근 8일 안에 공개된 것). 있으면 메일 맨 위에 싣고 제목도 픽 제목으로 한다.
+    const pick = toNewsletterPick(await getRecentPublishedPick(supabase));
+    const subject = pick ? `[한눈IT] ${pick.title}` : generateEmailSubject();
+
     // 테스트 발송: 요청한 관리자 본인에게만 보냄
     let subscribers: { user_id: string; email: string }[] | null;
     if (testOnly) {
@@ -139,12 +144,12 @@ export async function POST(request: NextRequest) {
     const results = await Promise.allSettled(
       subscribers.map(async (subscriber) => {
         const unsubscribeUrl = generateUnsubscribeUrl(subscriber.user_id);
-        const html = generateNewsletterHtml(newArticlesList, popularArticlesList, unsubscribeUrl);
+        const html = generateNewsletterHtml(newArticlesList, popularArticlesList, unsubscribeUrl, pick);
 
         const { error } = await resend.emails.send({
           from: '한눈IT <newsletter@hanun-it.com>',
           to: subscriber.email,
-          subject: `${testOnly ? '[테스트] ' : ''}${generateEmailSubject()}`,
+          subject: `${testOnly ? '[테스트] ' : ''}${subject}`,
           html,
         });
         // Resend SDK는 실패해도 throw하지 않고 error를 돌려준다

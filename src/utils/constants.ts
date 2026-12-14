@@ -10,10 +10,7 @@ export const ARTICLE_CATEGORIES = {
 
 export type CategoryType = (typeof ARTICLE_CATEGORIES)[keyof typeof ARTICLE_CATEGORIES];
 
-export const CATEGORY_INFO: Record<
-  CategoryType,
-  { label: string; description: string }
-> = {
+export const CATEGORY_INFO: Record<CategoryType, { label: string; description: string }> = {
   tech: { label: 'Tech', description: '기술 블로그 및 개발 아티클' },
   news: { label: 'News', description: 'IT 뉴스 및 동향' },
   ai: { label: 'AI', description: '인공지능 및 머신러닝' },
@@ -37,7 +34,7 @@ export const RSS_SOURCES = [
   },
   {
     name: '지마켓 기술블로그',
-    url: 'https://ebay-korea.tistory.com/rss',
+    url: 'https://dev.gmarket.com/rss', // ebay-korea.tistory.com에서 도메인 이전
     isDomestic: true,
     category: 'tech',
   },
@@ -79,7 +76,7 @@ export const RSS_SOURCES = [
   },
   {
     name: '라인 기술블로그',
-    url: 'https://engineering.linecorp.com/ko/rss/',
+    url: 'https://techblog.lycorp.co.jp/ko/feed/index.xml', // 2023년 LY Corporation 기술 블로그로 이전
     isDomestic: true,
     category: 'tech',
   },
@@ -125,12 +122,44 @@ export const RSS_SOURCES = [
     isDomestic: true,
     category: 'tech',
   },
+  // 2026-12 추가: 국내 글이 GeekNews(광고·색인 제외) 위주라 직접 쓴 기업 기술 블로그를 늘린다.
+  // 피드가 실제로 읽히는지는 /admin/sources의 '피드 상태 점검'으로 확인한다.
   {
-    name: '쿠팡 기술블로그',
-    url: 'https://medium.com/feed/coupang-engineering',
+    name: '카카오페이 기술블로그',
+    url: 'https://tech.kakaopay.com/rss',
     isDomestic: true,
     category: 'tech',
-  }, // // 해외 개발 블로그 & 테크 미디어
+  },
+  {
+    name: '카카오뱅크 기술블로그',
+    url: 'https://tech.kakaobank.com/index.xml',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '올리브영 기술블로그',
+    url: 'https://oliveyoung.tech/rss.xml',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '여기어때 기술블로그',
+    url: 'https://techblog.gccompany.co.kr/feed',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '네이버 플레이스 개발 블로그',
+    url: 'https://medium.com/feed/naver-place-dev',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '매스프레소(콴다) 기술블로그',
+    url: 'https://medium.com/feed/mathpresso',
+    isDomestic: true,
+    category: 'tech',
+  },
   {
     name: '카카오 기술블로그',
     url: 'https://tech.kakao.com/feed/',
@@ -450,12 +479,6 @@ export const RSS_SOURCES = [
     url: 'https://blog.gaerae.com/feeds/posts/default',
     isDomestic: true,
     category: 'news',
-  },
-  {
-    name: 'velog 인기글',
-    url: 'https://api.velog.io/rss/@trending',
-    isDomestic: true,
-    category: 'community',
   },
   {
     name: 'InfoQ',

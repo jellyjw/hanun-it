@@ -26,3 +26,11 @@ export interface NewsletterEmailData {
   popularArticles: NewsletterArticle[];
   unsubscribeUrl: string;
 }
+
+/** 뉴스레터 맨 위에 싣는 '이번 주 한눈 픽' */
+export interface NewsletterPick {
+  slug: string;
+  title: string;
+  intro: string;
+  entries: { id: string; title: string; source_name: string; comment: string }[];
+}

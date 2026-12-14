@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Suspense } from 'react';
 
 interface HeaderProps {
-  handleRefreshRSS: () => Promise<void>;
+  handleRefreshRSS?: () => Promise<void>;
   handleExtractThumbnails?: () => Promise<void>;
   handleRefreshITNews?: () => Promise<void>;
 }
@@ -22,6 +22,12 @@ function HeaderContent({ handleRefreshRSS, handleExtractThumbnails, handleRefres
           <div className="flex items-center gap-2">
             <Link href="/" className="text-lg font-bold transition-colors hover:text-emerald-500 sm:text-xl">
               한눈IT
+            </Link>
+            <Link
+              href="/picks"
+              className="ml-2 rounded-full px-3 py-1.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            >
+              한눈 픽
             </Link>
           </div>
 
@@ -42,54 +48,61 @@ function HeaderContent({ handleRefreshRSS, handleExtractThumbnails, handleRefres
                 </Link>
                 <button
                   onClick={signOut}
-                  className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md">
+                  className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md"
+                >
                   로그아웃
                 </button>
               </>
             )}
 
-          {isAdmin && (
-            <>
-              <Link href="/admin">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-gray-300 font-medium text-gray-700 hover:bg-gray-50">
-                  관리자
-                </Button>
-              </Link>
-              <Button
-                onClick={handleRefreshRSS}
-                variant="outline"
-                size="sm"
-                className="hidden items-center space-x-2 border-purple-200 transition-all duration-200 hover:border-purple-300 hover:bg-purple-50 sm:flex dark:border-purple-800 dark:hover:border-purple-700 dark:hover:bg-purple-950">
-                <RefreshCw className="h-4 w-4" />
-                <span>새로고침</span>
-              </Button>
+            {isAdmin && (
+              <>
+                <Link href="/admin">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="border-gray-300 font-medium text-gray-700 hover:bg-gray-50"
+                  >
+                    관리자
+                  </Button>
+                </Link>
+                {handleRefreshRSS && (
+                  <Button
+                    onClick={handleRefreshRSS}
+                    variant="outline"
+                    size="sm"
+                    className="hidden items-center space-x-2 border-purple-200 transition-all duration-200 hover:border-purple-300 hover:bg-purple-50 sm:flex dark:border-purple-800 dark:hover:border-purple-700 dark:hover:bg-purple-950"
+                  >
+                    <RefreshCw className="h-4 w-4" />
+                    <span>새로고침</span>
+                  </Button>
+                )}
 
-              {handleRefreshITNews && (
-                <Button
-                  onClick={handleRefreshITNews}
-                  variant="outline"
-                  size="sm"
-                  className="hidden items-center space-x-2 border-green-200 transition-all duration-200 hover:border-green-300 hover:bg-green-50 sm:flex dark:border-green-800 dark:hover:border-green-700 dark:hover:bg-green-950">
-                  <Newspaper className="h-4 w-4" />
-                  <span>IT뉴스</span>
-                </Button>
-              )}
+                {handleRefreshITNews && (
+                  <Button
+                    onClick={handleRefreshITNews}
+                    variant="outline"
+                    size="sm"
+                    className="hidden items-center space-x-2 border-green-200 transition-all duration-200 hover:border-green-300 hover:bg-green-50 sm:flex dark:border-green-800 dark:hover:border-green-700 dark:hover:bg-green-950"
+                  >
+                    <Newspaper className="h-4 w-4" />
+                    <span>IT뉴스</span>
+                  </Button>
+                )}
 
-              {handleExtractThumbnails && (
-                <Button
-                  onClick={handleExtractThumbnails}
-                  variant="outline"
-                  size="sm"
-                  className="hidden items-center space-x-2 border-orange-200 transition-all duration-200 hover:border-orange-300 hover:bg-orange-50 sm:flex dark:border-orange-800 dark:hover:border-orange-700 dark:hover:bg-orange-950">
-                  <ImageIcon className="h-4 w-4" />
-                  <span>썸네일</span>
-                </Button>
-              )}
-            </>
-          )}
+                {handleExtractThumbnails && (
+                  <Button
+                    onClick={handleExtractThumbnails}
+                    variant="outline"
+                    size="sm"
+                    className="hidden items-center space-x-2 border-orange-200 transition-all duration-200 hover:border-orange-300 hover:bg-orange-50 sm:flex dark:border-orange-800 dark:hover:border-orange-700 dark:hover:bg-orange-950"
+                  >
+                    <ImageIcon className="h-4 w-4" />
+                    <span>썸네일</span>
+                  </Button>
+                )}
+              </>
+            )}
           </div>
         </div>
       </div>
@@ -115,6 +128,12 @@ function HeaderFallback() {
           <div className="flex items-center gap-2">
             <Link href="/" className="text-lg font-bold transition-colors hover:text-emerald-500 sm:text-xl">
               한눈IT
+            </Link>
+            <Link
+              href="/picks"
+              className="ml-2 rounded-full px-3 py-1.5 text-sm font-semibold text-gray-600 transition-colors hover:bg-gray-100 hover:text-gray-900"
+            >
+              한눈 픽
             </Link>
           </div>
           <div className="flex items-center gap-2 sm:gap-3" />

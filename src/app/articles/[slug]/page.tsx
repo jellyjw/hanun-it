@@ -6,6 +6,7 @@ import ArticleDetailClient from './ArticleDetailClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
 import { toSafeArticleHtml } from '@/utils/sanitize';
 import { hasOriginalSummary } from '@/utils/articleQuality';
+import { normalizeInsight } from '@/lib/summarizer/insight';
 import { getArticleUrl, getImageUrl } from '@/utils/url';
 import { ARTICLE_CATEGORIES, CATEGORY_INFO, type CategoryType } from '@/utils/constants';
 
@@ -100,6 +101,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
       article.source_name,
       article.category,
       ...(article.is_domestic ? ['국내', '한국'] : ['해외', '글로벌']),
+      ...(normalizeInsight(article.insight)?.keywords ?? []),
     ],
     authors: [{ name: article.source_name }],
     publisher: '한눈IT',
