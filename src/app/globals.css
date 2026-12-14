@@ -22,102 +22,74 @@ body {
 }
 
 @layer base {
+  /*
+   * 한눈IT 디자인 토큰. 토스 디자인 가이드(TDS)의 시각 언어를 참고했다:
+   * 거의 무채색인 흰 캔버스, 차가운 회색 단계, 주요 액션에만 쓰는 파란 강조색, 넉넉한 라운드.
+   * 값은 Tailwind 의 gray/blue 팔레트(tailwind.config.ts)와 같은 단계를 쓴다.
+   */
   :root {
-    /* 퍼플 테마 색상 시스템 */
     --background: 0 0% 100%;
-    --foreground: 240 10% 3.9%;
+    --foreground: 216 23% 12.7%; /* gray-900 #191F28 */
     --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
+    --card-foreground: 216 23% 12.7%;
     --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
+    --popover-foreground: 216 23% 12.7%;
 
-    /* 메인 퍼플 색상 (#924DBF 기준) */
-    --primary: 274 45% 52%;
-    --primary-foreground: 0 0% 98%;
+    /* 브랜드 파랑 #3182F6: 주요 액션·선택 상태에만 쓴다 */
+    --primary: 215 92% 57.8%;
+    --primary-foreground: 0 0% 100%;
 
-    /* 보조 퍼플 색상들 */
-    --secondary: 274 20% 95%;
-    --secondary-foreground: 274 45% 25%;
-    --muted: 274 15% 96%;
-    --muted-foreground: 240 5% 45%;
-    --accent: 274 25% 90%;
-    --accent-foreground: 274 45% 25%;
+    --secondary: 210 18% 95.7%; /* gray-100 */
+    --secondary-foreground: 216 23% 12.7%;
+    --muted: 210 18% 95.7%;
+    --muted-foreground: 214 10% 46.9%; /* gray-600 */
+    --accent: 211 100% 95.5%; /* blue-50 */
+    --accent-foreground: 215 92% 57.8%;
 
-    /* 시스템 색상 */
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 274 20% 90%;
-    --input: 274 20% 90%;
-    --ring: 274 45% 52%;
+    --destructive: 355 85% 60.4%; /* #F04452 */
+    --destructive-foreground: 0 0% 100%;
+    --border: 210 13% 91%; /* gray-200 헤어라인 */
+    --input: 210 13% 91%;
+    --ring: 215 92% 57.8%;
 
-    /* 차트 색상 (퍼플 계열) */
-    --chart-1: 274 45% 52%;
-    --chart-2: 294 45% 52%;
-    --chart-3: 254 45% 52%;
-    --chart-4: 284 45% 52%;
-    --chart-5: 264 45% 52%;
+    --chart-1: 215 92% 57.8%;
+    --chart-2: 210 13% 83.9%;
+    --chart-3: 215 14% 35.7%;
+    --chart-4: 213 10% 58.8%;
+    --chart-5: 211 100% 80%;
 
-    --radius: 0.75rem;
-
-    /* 커스텀 퍼플 그라데이션 색상 */
-    --purple-50: 274 100% 99%;
-    --purple-100: 274 85% 96%;
-    --purple-200: 274 75% 90%;
-    --purple-300: 274 65% 80%;
-    --purple-400: 274 55% 65%;
-    --purple-500: 274 45% 52%;
-    --purple-600: 274 45% 42%;
-    --purple-700: 274 45% 32%;
-    --purple-800: 274 45% 22%;
-    --purple-900: 274 45% 12%;
+    --radius: 1rem;
   }
 
   .dark {
-    /* 다크모드 색상 시스템 */
-    --background: 240 10% 3.9%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
+    --background: 240 10% 10%;
+    --foreground: 0 0% 100%;
+    --card: 240 10% 13.9%;
+    --card-foreground: 0 0% 100%;
+    --popover: 240 10% 13.9%;
+    --popover-foreground: 0 0% 100%;
 
-    /* 다크모드 메인 퍼플 */
-    --primary: 274 45% 65%;
-    --primary-foreground: 240 10% 3.9%;
+    --primary: 215 95% 59.2%;
+    --primary-foreground: 0 0% 100%;
 
-    /* 다크모드 보조 색상 */
-    --secondary: 240 10% 15%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 10% 15%;
-    --muted-foreground: 240 5% 65%;
-    --accent: 240 10% 15%;
-    --accent-foreground: 0 0% 98%;
+    --secondary: 240 9% 19%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 240 9% 19%;
+    --muted-foreground: 240 3% 63.1%;
+    --accent: 224 41% 21.4%;
+    --accent-foreground: 215 95% 70%;
 
-    /* 다크모드 시스템 색상 */
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 240 10% 15%;
-    --input: 240 10% 15%;
-    --ring: 274 45% 65%;
+    --destructive: 355 85% 60%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 240 8% 25.7%;
+    --input: 240 8% 25.7%;
+    --ring: 215 95% 59.2%;
 
-    /* 다크모드 차트 색상 */
-    --chart-1: 274 45% 65%;
-    --chart-2: 294 45% 65%;
-    --chart-3: 254 45% 65%;
-    --chart-4: 284 45% 65%;
-    --chart-5: 264 45% 65%;
-
-    /* 다크모드 커스텀 퍼플 색상 */
-    --purple-50: 274 45% 12%;
-    --purple-100: 274 45% 22%;
-    --purple-200: 274 45% 32%;
-    --purple-300: 274 45% 42%;
-    --purple-400: 274 45% 52%;
-    --purple-500: 274 45% 65%;
-    --purple-600: 274 55% 75%;
-    --purple-700: 274 65% 80%;
-    --purple-800: 274 75% 90%;
-    --purple-900: 274 85% 96%;
+    --chart-1: 215 95% 59.2%;
+    --chart-2: 240 8% 25.7%;
+    --chart-3: 240 3% 77.1%;
+    --chart-4: 240 3% 63.1%;
+    --chart-5: 224 41% 40%;
   }
 }
 
@@ -127,6 +99,8 @@ body {
   }
   body {
     @apply bg-background text-foreground;
+    word-break: keep-all;
+    overflow-wrap: break-word;
   }
 }
 

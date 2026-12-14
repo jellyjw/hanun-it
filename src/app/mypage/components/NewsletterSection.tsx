@@ -104,7 +104,7 @@ export default function NewsletterSection() {
       <Card>
         <CardContent className="p-6">
           <div className="flex animate-pulse items-center gap-4">
-            <div className="h-10 w-10 rounded-full bg-emerald-100 dark:bg-emerald-900/20" />
+            <div className="h-10 w-10 rounded-full bg-blue-100 dark:bg-blue-900/20" />
             <div className="flex-1 space-y-2">
               <div className="h-4 w-20 rounded bg-gray-100 dark:bg-gray-800" />
               <div className="h-3 w-40 rounded bg-gray-50 dark:bg-gray-800/50" />
@@ -122,10 +122,10 @@ export default function NewsletterSection() {
           {/* 아이콘 */}
           <div
             className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full ${
-              isSubscribed ? 'bg-emerald-100 dark:bg-emerald-900/20' : 'bg-gray-100 dark:bg-gray-800'
+              isSubscribed ? 'bg-blue-100 dark:bg-blue-900/20' : 'bg-gray-100 dark:bg-gray-800'
             }`}>
             {isSubscribed ? (
-              <Sparkles className="h-[18px] w-[18px] text-emerald-600 dark:text-emerald-400" />
+              <Sparkles className="h-[18px] w-[18px] text-blue-600 dark:text-blue-400" />
             ) : (
               <Mail className="h-[18px] w-[18px] text-gray-400 dark:text-gray-500" />
             )}
@@ -136,7 +136,7 @@ export default function NewsletterSection() {
             <div className="flex items-center gap-2">
               <h3 className="text-[15px] font-semibold">뉴스레터</h3>
               {isSubscribed && (
-                <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-medium text-emerald-700 dark:bg-emerald-900/20 dark:text-emerald-400">
+                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[10px] font-medium text-blue-700 dark:bg-blue-900/20 dark:text-blue-400">
                   구독 중
                 </span>
               )}

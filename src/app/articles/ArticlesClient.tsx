@@ -327,12 +327,12 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
               isOpen={isSidebarOpen}
               onClose={() => setIsSidebarOpen(false)}
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex min-h-[400px] items-center justify-center">
                 <Card className="w-full max-w-md">
                   <CardHeader className="text-center">
-                    <CardTitle className="text-destructive">오류가 발생했습니다</CardTitle>
-                    <CardDescription>아티클을 불러올 수 없습니다.</CardDescription>
+                    <CardTitle className="text-gray-900">아티클을 불러오지 못했어요</CardTitle>
+                    <CardDescription>잠시 후 다시 시도해 주세요.</CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
                     <Button onClick={() => refetch()} variant="outline">
@@ -358,17 +358,17 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
       />
 
       {/* 메인 컨텐츠 */}
-      <div className="container mx-auto px-3 py-6 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
         <ArticlesHero />
 
         {/* 메인 컨텐츠 영역 */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
           {/* 왼쪽 메인 컨텐츠 */}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             {/* 검색 및 정렬 */}
             <div className="mb-6 sm:mb-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <div className="w-full sm:max-w-md">
+                <div className="w-full sm:max-w-lg sm:flex-1">
                   <SearchInput onSearch={handleSearch} isSearching={isSearching} initialValue={searchValue} />
                 </div>
                 {selectedCategory !== 'videos' && (
@@ -383,9 +383,8 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
 
               {/* 로딩 상태 표시 */}
               {isPlaceholderData && (
-                <div className="mt-4 flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  새로운 데이터를 불러오는 중...
+                <div className="mt-4 flex items-center gap-2 rounded-xl bg-blue-50 px-4 py-3 text-[15px] font-medium text-blue-700">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />새 글을 불러오고 있어요
                 </div>
               )}
 
@@ -434,11 +433,11 @@ function InitialArticlesView({ initialData }: { initialData: ArticlesResponse })
   return (
     <div className="min-h-screen bg-white">
       <Header handleRefreshRSS={noopAsync} />
-      <div className="container mx-auto px-3 py-6 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
         <ArticlesHero />
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
-          <div className="flex-1">
-            <h2 className="mb-6 text-lg font-semibold text-gray-900">{CATEGORY_TITLES.domestic}</h2>
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
+          <div className="min-w-0 flex-1">
+            <h2 className="mb-6 text-[22px] font-bold tracking-tight text-gray-900">{CATEGORY_TITLES.domestic}</h2>
             <ArticleGrid
               articles={initialData.articles}
               selectedCategory="domestic"

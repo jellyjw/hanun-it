@@ -6,13 +6,15 @@ import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 
 const NEWSLETTER_TITLE = '뉴스레터 구독';
-const NEWSLETTER_DESCRIPTION = '매주 월요일, 최신 IT 아티클과\n주간 인기 아티클이 전송돼요';
+const NEWSLETTER_DESCRIPTION = '매주 월요일 아침, 지난주 많이 읽힌 글과\n새 아티클을 메일로 보내드려요.';
 
 interface NewsletterSubscribeCardProps {
   className?: string;
 }
 
-export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCard({ className }: NewsletterSubscribeCardProps) {
+export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCard({
+  className,
+}: NewsletterSubscribeCardProps) {
   const router = useRouter();
   const { user } = useAuth();
   const { toast } = useToast();
@@ -90,7 +92,7 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
         setIsSubscribed(false);
         toast({
           title: '구독 취소됨',
-          description: '뉴스레터 구독이 취소되었습니다.',
+          description: '뉴스레터 구독을 취소했어요.',
           variant: 'success',
         });
       } else {
@@ -117,37 +119,32 @@ export const NewsletterSubscribeCard = React.memo(function NewsletterSubscribeCa
 
   return (
     <div className={className}>
-      <div className="overflow-hidden rounded-2xl border border-gray-100 bg-gradient-to-br from-gray-50/80 to-white p-5 dark:border-gray-800 dark:from-gray-800/50 dark:to-gray-900/50">
-        {/* 아이콘 */}
-        <div className="mb-3 flex justify-center">
-          <span className="text-4xl">💌</span>
-        </div>
+      <section className="rounded-3xl bg-gray-100 p-6" aria-labelledby="newsletter-title">
+        <h3 id="newsletter-title" className="text-[18px] font-bold tracking-tight text-gray-900">
+          {NEWSLETTER_TITLE}
+        </h3>
+        <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-gray-600">{NEWSLETTER_DESCRIPTION}</p>
 
-        {/* 타이틀 */}
-        <h3 className="mb-1.5 text-center text-base font-semibold text-gray-900 dark:text-white">{NEWSLETTER_TITLE}</h3>
-
-        {/* 설명 */}
-        <p className="mb-4 whitespace-pre-line text-center text-xs leading-relaxed text-gray-500 dark:text-gray-400">
-          {NEWSLETTER_DESCRIPTION}
-        </p>
-
-        {/* 버튼 */}
         {isSubscribed ? (
           <button
+            type="button"
             onClick={handleUnsubscribe}
             disabled={actionLoading}
-            className="w-full rounded-lg border border-red-500 bg-transparent py-2.5 text-sm font-medium text-red-500 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-400 dark:text-red-400 dark:hover:bg-red-950">
-            {actionLoading ? '처리 중...' : '구독 취소'}
+            className="mt-5 h-12 w-full rounded-[14px] bg-white text-[16px] font-semibold text-gray-700 transition-colors duration-200 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            {actionLoading ? '처리하고 있어요' : '구독 취소하기'}
           </button>
         ) : (
           <button
+            type="button"
             onClick={handleSubscribe}
             disabled={actionLoading}
-            className="w-full rounded-lg bg-gray-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-gray-900 dark:hover:bg-gray-100">
-            {actionLoading ? '처리 중...' : user ? '구독하기' : '로그인하고 구독하기'}
+            className="mt-5 h-12 w-full rounded-[14px] bg-blue-500 text-[16px] font-bold text-white transition-colors duration-200 hover:bg-blue-600 active:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-30"
+          >
+            {actionLoading ? '처리하고 있어요' : user ? '구독하기' : '로그인하고 구독하기'}
           </button>
         )}
-      </div>
+      </section>
     </div>
   );
 });

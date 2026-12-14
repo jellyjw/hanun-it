@@ -17,7 +17,7 @@ function getNotificationIcon(type: string) {
     case 'like':
       return <Heart className="h-4 w-4 text-red-500" />;
     case 'new_article':
-      return <Newspaper className="h-4 w-4 text-emerald-500" />;
+      return <Newspaper className="h-4 w-4 text-blue-500" />;
     default:
       return <Bell className="h-4 w-4 text-gray-500" />;
   }
@@ -69,7 +69,7 @@ export default function NotificationDropdown({ notifications, onClose }: Notific
         <h3 className="text-sm font-semibold text-gray-900">알림</h3>
         <button
           onClick={handleMarkAllAsRead}
-          className="flex items-center gap-1 text-xs text-emerald-600 transition-colors hover:text-emerald-700"
+          className="flex items-center gap-1 text-xs text-blue-600 transition-colors hover:text-blue-700"
         >
           <Check className="h-3 w-3" />
           모두 읽음
@@ -85,7 +85,7 @@ export default function NotificationDropdown({ notifications, onClose }: Notific
               key={notification.id}
               onClick={() => handleClick(notification)}
               className={`flex cursor-pointer items-start gap-3 border-b border-gray-50 px-4 py-3 transition-colors hover:bg-gray-50 ${
-                !notification.is_read ? 'bg-emerald-50/50' : ''
+                !notification.is_read ? 'bg-blue-50/50' : ''
               }`}
             >
               <div className="mt-0.5 flex-shrink-0">{getNotificationIcon(notification.type)}</div>

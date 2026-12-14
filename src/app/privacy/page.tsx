@@ -16,7 +16,7 @@ export default function PrivacyPage() {
     <div className="min-h-screen bg-white text-gray-800">
       <div className="mx-auto max-w-4xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="mb-8 border-b border-gray-200 pb-6">
-          <Link href="/" className="text-sm font-medium text-purple-600 hover:text-purple-800">
+          <Link href="/" className="text-sm font-medium text-blue-600 hover:text-blue-800">
             &larr; 한눈IT 홈으로 돌아가기
           </Link>
           <h1 className="mt-4 text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">
@@ -44,8 +44,8 @@ export default function PrivacyPage() {
             </ul>
           </section>
 
-          <section className="rounded-xl border border-purple-100 bg-purple-50/50 p-6">
-            <h2 className="mb-3 text-xl font-semibold text-purple-950">
+          <section className="rounded-xl border border-blue-100 bg-blue-50/50 p-6">
+            <h2 className="mb-3 text-xl font-semibold text-blue-950">
               3. 제3자 광고 사업자(Google AdSense) 및 쿠키(Cookie) 정책
             </h2>
             <div className="space-y-3 text-gray-800">
@@ -65,7 +65,7 @@ export default function PrivacyPage() {
                     href="https://www.google.com/settings/ads"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-purple-700 underline"
+                    className="font-medium text-blue-700 underline"
                   >
                     Google 광고 설정
                   </a>
@@ -74,7 +74,7 @@ export default function PrivacyPage() {
                     href="https://www.aboutads.info/choices/"
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="font-medium text-purple-700 underline"
+                    className="font-medium text-blue-700 underline"
                   >
                     www.aboutads.info
                   </a>

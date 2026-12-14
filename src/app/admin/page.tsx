@@ -102,7 +102,7 @@ export default async function AdminDashboard() {
                     <CardTitle className="text-muted-foreground text-sm font-medium">{card.label}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-2xl font-bold text-purple-600">{card.value.toLocaleString()}명</p>
+                    <p className="text-2xl font-bold text-blue-600">{card.value.toLocaleString()}명</p>
                   </CardContent>
                 </Card>
               ))}

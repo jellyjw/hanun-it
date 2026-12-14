@@ -30,8 +30,8 @@ export default function PasswordChangeForm() {
 
     if (score <= 2) return { level: 1, text: '약함', color: 'bg-red-400' };
     if (score <= 3) return { level: 2, text: '보통', color: 'bg-amber-400' };
-    if (score <= 4) return { level: 3, text: '강함', color: 'bg-emerald-400' };
-    return { level: 4, text: '매우 강함', color: 'bg-emerald-500' };
+    if (score <= 4) return { level: 3, text: '강함', color: 'bg-blue-400' };
+    return { level: 4, text: '매우 강함', color: 'bg-blue-500' };
   };
 
   const passwordStrength = getPasswordStrength(newPassword);

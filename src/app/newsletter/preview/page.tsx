@@ -51,7 +51,7 @@ export default function NewsletterPreviewPage() {
   if (!user) {
     return (
       <div className="container mx-auto max-w-sm px-4 py-20 text-center">
-        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-purple-100 dark:bg-purple-900/30">
+        <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-blue-100 dark:bg-blue-900/30">
           <Mail className="h-5 w-5 text-primary" />
         </div>
         <h1 className="mb-2 text-lg font-semibold">로그인이 필요합니다</h1>

@@ -17,15 +17,9 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     setMounted(true);
-    // 로컬 스토리지에서 저장된 테마 불러오기
-    const savedTheme = localStorage.getItem('theme') as Theme;
-    if (savedTheme) {
-      setTheme(savedTheme);
-    } else {
-      // 시스템 다크모드 설정 확인
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      setTheme(prefersDark ? 'dark' : 'light');
-    }
+    // 지금 화면들은 라이트 테마 기준으로만 다듬어져 있고 테마 전환 버튼도 노출하지 않는다.
+    // 시스템 다크모드나 예전에 저장된 값 때문에 화면 일부만 어두워지지 않도록 라이트로 고정한다.
+    setTheme('light');
   }, []);
 
   useEffect(() => {
