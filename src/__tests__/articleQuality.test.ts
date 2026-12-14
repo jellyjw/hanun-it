@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { hasOriginalSummary } from '@/utils/articleQuality';
+import { hasOriginalSummary, isSpamArticle } from '@/utils/articleQuality';
 
 const AI_SUMMARY =
   'HashiCorp는 최근 HCP Terraform 환경에 대한 무단 접근을 확인하고 즉각적인 서비스 차단 조치와 함께 사고 조사를 진행 중이라고 발표했습니다.';
@@ -35,5 +35,20 @@ describe('hasOriginalSummary', () => {
     expect(hasOriginalSummary({ ...base, is_domestic: false })).toBe(false);
     expect(hasOriginalSummary({ ...base, category: 'it-news' })).toBe(false);
     expect(hasOriginalSummary({ ...base, source_name: '티빙 기술블로그' })).toBe(false);
+  });
+});
+
+describe('isSpamArticle', () => {
+  it('flags phone-number and known spam titles', () => {
+    expect(isSpamArticle({ title: '09363843642شماره خاله #شماره خاله# تهران' })).toBe(true);
+    expect(isSpamArticle({ title: 'Call 0912 345 6789 now' })).toBe(true);
+    expect(isSpamArticle({ title: '#a #b #c #d promo' })).toBe(true);
+  });
+
+  it('keeps normal tech titles', () => {
+    expect(isSpamArticle({ title: 'Rebuilding a tokenizer for Indian languages in a 1.57B model' })).toBe(false);
+    expect(isSpamArticle({ title: 'Reading the CVSS 3.1 Score for CVE-2026-78700' })).toBe(false);
+    expect(isSpamArticle({ title: 'React 19 출시 2026-12-14 정리' })).toBe(false);
+    expect(isSpamArticle({ title: '' })).toBe(false);
   });
 });

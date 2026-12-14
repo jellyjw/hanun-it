@@ -50,3 +50,18 @@ export function hasOriginalSummary(article: QualityCheckable | null | undefined)
   if (excerpt && summary === excerpt) return false;
   return true;
 }
+
+/**
+ * 공개 태그 피드(Medium - Programming 등)에 섞여 들어오는 스팸 글 판별.
+ * 전화번호처럼 긴 숫자열이나 알려진 스팸 문구가 제목에 있으면 수집하지 않는다.
+ */
+const SPAM_PATTERNS = [/\d[\d ]{8,}\d/, /شماره\s*خاله/, /(#[^\s#]+\s*){4,}/];
+
+export function isSpamArticle(article: { title?: string | null } | null | undefined): boolean {
+  const title = normalize(article?.title);
+  if (!title) return false;
+  // 숫자 패턴은 연도·버전과 헷갈리지 않게 숫자만 10자리 이상(공백만 허용)일 때만 본다.
+  const digitRun = title.match(SPAM_PATTERNS[0]);
+  if (digitRun && digitRun[0].replace(/\D/g, '').length >= 10) return true;
+  return SPAM_PATTERNS.slice(1).some((re) => re.test(title));
+}

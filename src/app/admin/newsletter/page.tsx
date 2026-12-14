@@ -1,9 +1,13 @@
 import { createClient } from '@/utils/supabase/server';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { redirect } from 'next/navigation';
+import { isAdminRequest } from '@/lib/admin';
+import { createServiceClient } from '@/lib/admin-members';
 
 async function getNewsletterData() {
-  const supabase = await createClient();
+  // newsletter_subscriptions는 RLS로 "본인 구독만" 보이므로 관리자 화면은 서비스 키로 읽는다.
+  const supabase = createServiceClient() ?? (await createClient());
 
   const [allRes, activeRes, subscribersRes] = await Promise.all([
     supabase.from('newsletter_subscriptions').select('id', { count: 'exact', head: true }),
@@ -23,6 +27,7 @@ async function getNewsletterData() {
 }
 
 export default async function NewsletterPage() {
+  if (!(await isAdminRequest())) redirect('/');
   const data = await getNewsletterData();
 
   return (

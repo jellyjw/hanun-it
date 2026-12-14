@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isSpamArticle } from '@/utils/articleQuality';
 import { revalidatePath } from 'next/cache';
 import Parser from 'rss-parser';
 import { createClient } from '@/utils/supabase/server';
@@ -132,7 +133,9 @@ export async function GET(request: NextRequest) {
               }
               existing?.forEach((row: { link: string }) => existingLinks.add(row.link));
             }
-            const newItems = feed.items.filter((item: any) => item.link && !existingLinks.has(item.link));
+            const newItems = feed.items.filter(
+              (item: any) => item.link && !existingLinks.has(item.link) && !isSpamArticle(item),
+            );
 
             // 썸네일 추출을 위한 Promise들을 수집하되, 실패해도 계속 진행
             const articlePromises = newItems.map(async (item: any) => {
