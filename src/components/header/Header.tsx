@@ -50,6 +50,14 @@ function HeaderContent({ handleRefreshRSS, handleExtractThumbnails, handleRefres
 
           {isAdmin && (
             <>
+              <Link href="/admin">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="border-gray-300 font-medium text-gray-700 hover:bg-gray-50">
+                  관리자
+                </Button>
+              </Link>
               <Button
                 onClick={handleRefreshRSS}
                 variant="outline"

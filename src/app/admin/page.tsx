@@ -25,7 +25,8 @@ async function getMemberStats(): Promise<{ summary: MemberSummary; recent: Membe
 }
 
 async function getDashboardStats() {
-  const supabase = await createClient();
+  // newsletter_subscriptions는 RLS로 "본인 구독만" 보이므로 관리자 화면은 서비스 키로 읽는다.
+  const supabase = createServiceClient() ?? (await createClient());
 
   const today = new Date();
   today.setHours(0, 0, 0, 0);

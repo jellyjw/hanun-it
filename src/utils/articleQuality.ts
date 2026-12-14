@@ -50,3 +50,19 @@ export function hasOriginalSummary(article: QualityCheckable | null | undefined)
   if (excerpt && summary === excerpt) return false;
   return true;
 }
+
+/**
+ * 공개 태그 피드(Medium - Programming 등)에 섞여 들어오는 스팸 글 판별.
+ * 2026-12 기준 DB에 쌓인 스팸 487건은 모두 이란 휴대전화 번호(09로 시작)나 페르시아어 홍보 문구였다.
+ * Dev.to 제목의 타임스탬프(예: [20260105212831])나 CVE 번호는 0으로 시작하지 않아 걸리지 않는다.
+ */
+const PHONE_LIKE = /(?:^|[^\d])(0[\d ]{9,}\d)/;
+const PERSIAN_SPAM = /شماره\s*خاله|همسریابی/;
+
+export function isSpamArticle(article: { title?: string | null } | null | undefined): boolean {
+  const title = normalize(article?.title);
+  if (!title) return false;
+  if (PERSIAN_SPAM.test(title)) return true;
+  const phone = title.match(PHONE_LIKE);
+  return !!phone && phone[1].replace(/\D/g, '').length >= 10;
+}
