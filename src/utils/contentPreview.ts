@@ -54,3 +54,18 @@ export function getContentPreview(html: string) {
     text: extractTextPreview(html, 250), // 약 3-4줄 분량
   };
 }
+
+/**
+ * 본문 앞부분을 문장 단위로 잘라 짧은 텍스트로 돌려준다.
+ * AI 요약이 있는 글에서 원문 맛보기로만 쓴다(요약이 페이지의 중심이 되도록 300자 안팎으로 제한).
+ */
+export function extractLeadText(html: string, maxChars: number = 300): string {
+  const text = extractTextPreview(html, Number.MAX_SAFE_INTEGER);
+  if (text.length <= maxChars) return text;
+
+  const slice = text.slice(0, maxChars);
+  // 마지막으로 끝난 문장(마침표·물음표·느낌표 또는 '다.' '요.' 뒤 공백)까지만 남긴다.
+  const lastEnd = Math.max(slice.lastIndexOf('. '), slice.lastIndexOf('? '), slice.lastIndexOf('! '));
+  if (lastEnd >= maxChars * 0.4) return slice.slice(0, lastEnd + 1).trim() + ' …';
+  return slice.trim() + '…';
+}
