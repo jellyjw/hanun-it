@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { categoryLabel, formatPostDate, POST_CATEGORIES, type Post, type PostCategory } from '@/lib/posts';
 
 const CATEGORY_STYLE: Record<PostCategory, string> = {
-  notice: 'bg-blue-50 text-blue-600',
+  notice: 'bg-brand-50 text-brand-700',
   note: 'bg-gray-100 text-gray-600',
   changelog: 'bg-emerald-50 text-emerald-700',
 };
@@ -55,7 +55,7 @@ export function BoardList({ posts, pinned = [] }: { posts: Post[]; pinned?: Post
     <li key={`${isPinned ? 'pin-' : ''}${post.id}`} className={isPinned ? 'bg-gray-50' : undefined}>
       <Link href={`/board/${post.slug}`} className="group flex items-center gap-3 px-2 py-4 sm:px-3">
         <CategoryBadge category={post.category} />
-        <span className="min-w-0 flex-1 truncate text-[16px] text-gray-900 group-hover:text-blue-500">
+        <span className="min-w-0 flex-1 truncate text-[16px] text-gray-900 group-hover:text-brand-700">
           {isPinned ? <strong className="font-semibold">{post.title}</strong> : post.title}
         </span>
         <time dateTime={post.published_at ?? undefined} className="hidden shrink-0 text-sm text-gray-400 sm:block">

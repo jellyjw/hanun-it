@@ -38,7 +38,7 @@
   margin-top: 0;
 }
 .post-content a {
-  color: #3182f6;
+  color: #03875f;
   text-decoration: underline;
   text-underline-offset: 3px;
 }
@@ -60,7 +60,7 @@
   margin-top: 0.35em;
 }
 .post-content blockquote {
-  border-left: 4px solid #3182f6;
+  border-left: 4px solid #03875f;
   background: #f9fafb;
   border-radius: 0 12px 12px 0;
   padding: 0.9em 1.2em;

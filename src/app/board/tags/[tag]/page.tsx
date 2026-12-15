@@ -39,7 +39,7 @@ export default async function BlogTagPage({ params }: PageProps) {
     <div className="min-h-screen bg-white" style={{ wordBreak: 'keep-all' }}>
       <Header />
       <main className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
-        <Link href="/board" className="text-sm font-semibold text-blue-500 hover:text-blue-600">
+        <Link href="/board" className="text-sm font-semibold text-brand-700 hover:text-brand-800">
           게시판
         </Link>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-gray-900">#{tag}</h1>

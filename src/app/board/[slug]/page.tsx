@@ -114,7 +114,7 @@ export default async function BlogPostPage({ params }: PageProps) {
               <Link
                 key={tag}
                 href={`/board/tags/${encodeURIComponent(tag)}`}
-                className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600"
+                className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600 hover:bg-brand-50 hover:text-brand-700"
               >
                 #{tag}
               </Link>
@@ -133,7 +133,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         {series.length > 1 && (
           <nav aria-label="시리즈 글" className="mt-12 rounded-2xl bg-gray-50 p-6">
-            <p className="text-sm font-semibold text-blue-500">시리즈</p>
+            <p className="text-sm font-semibold text-brand-700">시리즈</p>
             <p className="mt-1 text-lg font-bold text-gray-900">
               {post.series}{' '}
               <span className="text-sm font-normal text-gray-400">
@@ -147,7 +147,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   {item.slug === post.slug ? (
                     <span className="font-semibold text-gray-900">{item.title}</span>
                   ) : (
-                    <Link href={`/board/${item.slug}`} className="text-gray-600 hover:text-blue-500">
+                    <Link href={`/board/${item.slug}`} className="text-gray-600 hover:text-brand-700">
                       {item.title}
                     </Link>
                   )}
