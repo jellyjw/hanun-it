@@ -24,7 +24,7 @@ export function BoardTabs({ active }: { active?: PostCategory }) {
     ...POST_CATEGORIES.map((c) => ({ href: `/board/category/${c.value}`, label: c.label, value: c.value })),
   ];
   return (
-    <nav aria-label="게시판 분류" className="flex flex-wrap gap-x-1 border-b border-gray-100">
+    <nav aria-label="게시판 분류" className="flex gap-x-1 overflow-x-auto border-b border-gray-100 [scrollbar-width:none]">
       {tabs.map((tab) => {
         const selected = tab.value === active;
         return (
