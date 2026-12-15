@@ -3,6 +3,29 @@ import { ArticleSummarizer, SummarizerRateLimitError } from './summarizer';
 import type { ArticleInsight } from './insight';
 import { EXCLUDED_SOURCE_NAMES, hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/articleQuality';
 
+/**
+ * AI 요약 대상에서 빼는 출처. GeekNews는 하루 수십 건씩 들어오는데 요약 영역을 보여주지 않고(PR #51),
+ * 수집을 멈춘 출처는 화면에 나오지 않는다. 이들이 최신순 대기열 앞자리를 차지해 토스·카카오 같은
+ * 블로그 글이 매일 20건 한도 밖으로 밀려 요약되지 않았다.
+ */
+const NON_AI_SUMMARY_SOURCES_FILTER = `(${[...SECONDHAND_SUMMARY_SOURCE_NAMES, ...EXCLUDED_SOURCE_NAMES]
+  .map((n) => `"${n}"`)
+  .join(',')})`;
+
+const FALLBACK_LENGTH = 300;
+
+/** 요약에 실패한 기사에 넣을 값. 비워 두면 같은 기사가 매 실행 대기열 맨 앞에 남는다. */
+export function fallbackSummary(article: Pick<PendingArticle, 'title' | 'content' | 'description'>): string {
+  const description = (article.description ?? '').trim();
+  if (description) return description.slice(0, FALLBACK_LENGTH);
+  const text = (article.content ?? '')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (text) return text.slice(0, FALLBACK_LENGTH);
+  return (article.title ?? '').trim();
+}
+
 interface PendingArticle {
   id: string;
   title: string;
@@ -73,6 +96,7 @@ export async function summarizePendingArticles(
     .from('articles')
     .select('id, title, content, description')
     .eq('is_domestic', true)
+    .not('source_name', 'in', NON_AI_SUMMARY_SOURCES_FILTER)
     .or('summary.is.null,summary.eq.')
     .not('content', 'is', null)
     .order('pub_date', { ascending: false })
@@ -117,8 +141,8 @@ export async function summarizePendingArticles(
 
     let saved = summary;
     if (!saved) {
-      // 모델이 요약을 못 만든 기사는 RSS 발췌로 채워 매 실행마다 다시 시도하지 않게 한다.
-      saved = (article.description ?? '').trim().slice(0, 300);
+      // 모델이 요약을 못 만든 기사는 RSS 발췌(없으면 본문 앞부분, 제목)로 채워 매 실행마다 다시 시도하지 않게 한다.
+      saved = fallbackSummary(article);
       if (saved) result.fallback++;
     }
 
