@@ -3,7 +3,7 @@ import { Mail, Calendar, Code2, Github } from 'lucide-react';
 import Link from 'next/link';
 
 const FOOTER_LINKS = [
-  { href: '/blog', label: '블로그' },
+  { href: '/board', label: '게시판' },
   { href: '/about', label: '소개' },
   { href: '/contact', label: '문의하기' },
   { href: '/terms', label: '이용약관' },

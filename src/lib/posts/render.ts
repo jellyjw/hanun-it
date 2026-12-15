@@ -3,7 +3,7 @@ import hljs from 'highlight.js';
 import sanitizeHtml from 'sanitize-html';
 
 /**
- * 블로그 글 마크다운 → 안전한 HTML (서버 전용).
+ * 게시판 글 마크다운 → 안전한 HTML (서버 전용).
  * 기사 본문용 utils/markdown.ts는 RSS 본문을 살리려는 보정(ASCII 표 변환 등)이 많아서
  * 직접 쓰는 글에는 전역 설정을 건드리지 않는 별도 Marked 인스턴스를 쓴다.
  */

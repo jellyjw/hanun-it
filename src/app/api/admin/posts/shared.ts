@@ -36,8 +36,8 @@ export function dbErrorResponse(error: { code?: string; message?: string }, fall
   );
 }
 
-/** 공개 글 화면(/blog 아래 전체)과 사이트맵 캐시를 바로 갱신한다. */
-export function revalidateBlog() {
-  revalidatePath('/blog', 'layout');
+/** 공개 게시판 화면(/board 아래 전체)과 사이트맵 캐시를 바로 갱신한다. */
+export function revalidateBoard() {
+  revalidatePath('/board', 'layout');
   revalidatePath('/sitemap.xml');
 }

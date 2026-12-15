@@ -7,7 +7,9 @@ import { createPublicClient } from '@/utils/supabase/server';
 import { Header } from '@/components/header/Header';
 import InArticleAd from '@/components/ads/InArticleAd';
 import { NewsletterSubscribeCard } from '@/components/sidebar/NewsletterSubscribeCard';
+import { CategoryBadge } from '@/components/board/BoardList';
 import {
+  categoryLabel,
   formatPostDate,
   getPublishedPostBySlug,
   getSeriesPosts,
@@ -35,11 +37,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const post = await getPost(slug);
   if (!post) return { title: '글을 찾을 수 없습니다', robots: { index: false, follow: false } };
 
-  const url = `https://hanun-it.com/blog/${post.slug}`;
+  const url = `https://hanun-it.com/board/${post.slug}`;
   const description = postExcerpt(post, 155);
   const ogImage =
     post.cover_image ??
-    `https://hanun-it.com/api/og?title=${encodeURIComponent(post.title)}&source=${encodeURIComponent(post.author_name)}&category=${encodeURIComponent('블로그')}`;
+    `https://hanun-it.com/api/og?title=${encodeURIComponent(post.title)}&source=${encodeURIComponent(post.author_name)}&category=${encodeURIComponent(categoryLabel(post.category))}`;
   return {
     title: post.title,
     description,
@@ -72,7 +74,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const html = renderPostMarkdown(post.content);
   const series = post.series ? await getSeriesPosts(createPublicClient(), post.series) : [];
   const seriesIndex = series.findIndex((item) => item.slug === post.slug);
-  const url = `https://hanun-it.com/blog/${post.slug}`;
+  const url = `https://hanun-it.com/board/${post.slug}`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -93,9 +95,15 @@ export default async function BlogPostPage({ params }: PageProps) {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Header />
       <main className="mx-auto max-w-2xl px-5 py-12 sm:py-16">
-        <Link href="/blog" className="text-sm font-semibold text-blue-500 hover:text-blue-600">
-          {post.series ?? '한눈IT 블로그'}
-        </Link>
+        <div className="flex items-center gap-2 text-sm">
+          <Link href="/board" className="font-semibold text-gray-500 hover:text-gray-900">
+            게시판
+          </Link>
+          <span className="text-gray-300">/</span>
+          <Link href={`/board/category/${post.category}`} aria-label={`${categoryLabel(post.category)} 목록`}>
+            <CategoryBadge category={post.category} />
+          </Link>
+        </div>
         <h1 className="mt-2 text-3xl font-bold leading-tight tracking-tight text-gray-900 sm:text-4xl">{post.title}</h1>
         <p className="mt-4 text-sm text-gray-500">
           {post.author_name} · {formatPostDate(post.published_at)} · {readingMinutes(post.content)}분 읽기
@@ -105,7 +113,7 @@ export default async function BlogPostPage({ params }: PageProps) {
             {post.tags.map((tag) => (
               <Link
                 key={tag}
-                href={`/blog/tags/${encodeURIComponent(tag)}`}
+                href={`/board/tags/${encodeURIComponent(tag)}`}
                 className="rounded-full bg-gray-100 px-3 py-1 text-sm text-gray-600 hover:bg-blue-50 hover:text-blue-600"
               >
                 #{tag}
@@ -139,7 +147,7 @@ export default async function BlogPostPage({ params }: PageProps) {
                   {item.slug === post.slug ? (
                     <span className="font-semibold text-gray-900">{item.title}</span>
                   ) : (
-                    <Link href={`/blog/${item.slug}`} className="text-gray-600 hover:text-blue-500">
+                    <Link href={`/board/${item.slug}`} className="text-gray-600 hover:text-blue-500">
                       {item.title}
                     </Link>
                   )}
@@ -153,10 +161,10 @@ export default async function BlogPostPage({ params }: PageProps) {
           <NewsletterSubscribeCard />
           <div className="flex gap-2 text-sm">
             <Link
-              href="/blog"
+              href="/board"
               className="rounded-xl bg-gray-100 px-4 py-2.5 font-semibold text-gray-700 hover:bg-gray-200"
             >
-              다른 글 보기
+              게시판 목록
             </Link>
             <Link
               href="/articles"

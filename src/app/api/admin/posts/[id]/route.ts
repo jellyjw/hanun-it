@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import {
+  isPostCategory,
   isValidSlug,
   MAX_AUTHOR_LENGTH,
   MAX_CONTENT_LENGTH,
@@ -11,7 +12,7 @@ import {
   DEFAULT_AUTHOR,
   type Post,
 } from '@/lib/posts';
-import { dbErrorResponse, requireAdminService, revalidateBlog } from '../shared';
+import { dbErrorResponse, requireAdminService, revalidateBoard } from '../shared';
 
 export const dynamic = 'force-dynamic';
 
@@ -58,6 +59,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   if (typeof body.title === 'string') next.title = body.title.trim().slice(0, MAX_TITLE_LENGTH);
   if (typeof body.summary === 'string') next.summary = body.summary.trim().slice(0, MAX_SUMMARY_LENGTH);
   if (typeof body.content === 'string') next.content = body.content.slice(0, MAX_CONTENT_LENGTH);
+  if (isPostCategory(body.category)) next.category = body.category;
   if (body.tags !== undefined) next.tags = normalizeTags(body.tags);
   if (body.series !== undefined) {
     const series = typeof body.series === 'string' ? body.series.trim().slice(0, MAX_SERIES_LENGTH) : '';
@@ -73,7 +75,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       return NextResponse.json(
         {
           success: false,
-          error: '주소(slug)는 영문 소문자, 숫자, -만 쓸 수 있어요. (tags, series, new는 쓸 수 없어요)',
+          error: '주소(slug)는 영문 소문자, 숫자, -만 쓸 수 있어요. (tags, category, series, new는 쓸 수 없어요)',
         },
         { status: 400 },
       );
@@ -96,6 +98,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
       title: next.title,
       summary: next.summary,
       content: next.content,
+      category: next.category,
       slug: next.slug,
       tags: next.tags,
       series: next.series,
@@ -116,7 +119,7 @@ export async function PUT(request: NextRequest, { params }: Params) {
   }
 
   // 공개 상태였거나 공개 상태가 된 글은 공개 화면 캐시를 바로 갱신한다.
-  if (current.status === 'published' || next.status === 'published') revalidateBlog();
+  if (current.status === 'published' || next.status === 'published') revalidateBoard();
 
   return NextResponse.json({ success: true, post: saved });
 }
@@ -129,7 +132,7 @@ export async function DELETE(_request: NextRequest, { params }: Params) {
   const { data: current } = await loadPost(service, id);
   const { error: deleteError } = await service.from('posts').delete().eq('id', id);
   if (deleteError) return dbErrorResponse(deleteError, '삭제하지 못했습니다.');
-  if (current?.status === 'published') revalidateBlog();
+  if (current?.status === 'published') revalidateBoard();
 
   return NextResponse.json({ success: true });
 }

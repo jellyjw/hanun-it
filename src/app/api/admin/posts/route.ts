@@ -10,7 +10,7 @@ export async function GET() {
 
   const { data, error: dbError } = await service
     .from('posts')
-    .select('id, slug, title, content, series, tags, status, published_at, updated_at')
+    .select('id, slug, title, content, category, series, tags, status, published_at, updated_at')
     .order('updated_at', { ascending: false })
     .limit(500);
   if (dbError) return dbErrorResponse(dbError, '글 목록을 불러오지 못했습니다.');

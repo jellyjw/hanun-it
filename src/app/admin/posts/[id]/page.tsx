@@ -1,6 +1,6 @@
 'use client';
 
-import '@/app/blog/post-content.css';
+import '@/app/board/post-content.css';
 import { use, useCallback, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -13,16 +13,19 @@ import { Badge } from '@/components/ui/badge';
 import {
   MAX_SUMMARY_LENGTH,
   MAX_TAGS,
+  POST_CATEGORIES,
   MIN_AD_TEXT_LENGTH,
   MIN_INDEXABLE_TEXT_LENGTH,
   readingMinutes,
   textLength,
   validateForPublish,
   type Post,
+  type PostCategory,
   type PostStatus,
 } from '@/lib/posts';
 
 interface Draft {
+  category: PostCategory;
   title: string;
   slug: string;
   summary: string;
@@ -35,6 +38,7 @@ interface Draft {
 
 function toDraft(post: Post): Draft {
   return {
+    category: post.category ?? 'thoughts',
     title: post.title,
     slug: post.slug,
     summary: post.summary,
@@ -247,7 +251,7 @@ export default function PostEditorPage({ params }: { params: Promise<{ id: strin
         <div className="flex flex-wrap gap-2">
           {status === 'published' && (
             <Button variant="outline" asChild>
-              <Link href={`/blog/${savedSlug}`} target="_blank">
+              <Link href={`/board/${savedSlug}`} target="_blank">
                 공개 글 보기 <ExternalLink className="ml-1 h-3.5 w-3.5" />
               </Link>
             </Button>
@@ -272,6 +276,25 @@ export default function PostEditorPage({ params }: { params: Promise<{ id: strin
           {message.text}
         </p>
       )}
+
+      <div role="radiogroup" aria-label="분류" className="flex flex-wrap gap-2">
+        {POST_CATEGORIES.map((c) => (
+          <button
+            key={c.value}
+            type="button"
+            role="radio"
+            aria-checked={draft.category === c.value}
+            onClick={() => update('category', c.value)}
+            className={`rounded-full px-4 py-1.5 text-sm ${
+              draft.category === c.value
+                ? 'bg-gray-900 font-semibold text-white'
+                : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
+            }`}
+          >
+            {c.label}
+          </button>
+        ))}
+      </div>
 
       <input
         value={draft.title}
@@ -306,7 +329,7 @@ export default function PostEditorPage({ params }: { params: Promise<{ id: strin
             </datalist>
           </label>
           <label className="space-y-1 text-sm font-medium">
-            주소 <span className="text-muted-foreground font-normal">(hanun-it.com/blog/…)</span>
+            주소 <span className="text-muted-foreground font-normal">(hanun-it.com/board/…)</span>
             <Input value={draft.slug} onChange={(e) => update('slug', e.target.value)} placeholder="my-first-post" />
           </label>
           <label className="space-y-1 text-sm font-medium">

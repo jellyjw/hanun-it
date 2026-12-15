@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import {
+  categoryLabel,
   defaultSlug,
+  isPostCategory,
   isAdEligiblePost,
   isIndexablePost,
   isValidSlug,
@@ -21,6 +23,7 @@ describe('posts helpers', () => {
     expect(isValidSlug('My Post')).toBe(false);
     expect(isValidSlug('한글')).toBe(false);
     expect(isValidSlug('tags')).toBe(false);
+    expect(isValidSlug('category')).toBe(false);
     expect(isValidSlug('-x')).toBe(false);
   });
 
@@ -28,6 +31,15 @@ describe('posts helpers', () => {
     // 2026-12-14 20:00 UTC = 2026-12-15 05:00 KST
     expect(defaultSlug(new Date('2026-12-14T20:00:00Z'), () => 0)).toBe('post-20261215-0000');
     expect(isValidSlug(defaultSlug())).toBe(true);
+  });
+
+  it('knows board categories', () => {
+    expect(isPostCategory('notice')).toBe(true);
+    expect(isPostCategory('changelog')).toBe(true);
+    expect(isPostCategory('free')).toBe(false);
+    expect(categoryLabel('notice')).toBe('공지사항');
+    expect(categoryLabel('thoughts')).toBe('에디터 생각');
+    expect(categoryLabel('changelog')).toBe('업데이트 로그');
   });
 
   it('normalizes tags', () => {

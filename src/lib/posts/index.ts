@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * 한눈IT 블로그: 운영자가 직접 쓰는 글(마크다운).
+ * 한눈IT 게시판: 운영자가 직접 쓰는 공지사항·에디터 생각·업데이트 로그(마크다운).
  * 한눈IT가 직접 쓴 글이라 애드센스가 말하는 자체 콘텐츠다. 다만 너무 짧은 글은
  * "가치 낮은 콘텐츠"로 보일 수 있어서 색인·광고에 글자 수 기준을 둔다.
  * 테이블: supabase/migrations/20261215_posts.sql
@@ -12,12 +12,31 @@ import type { SupabaseClient } from '@supabase/supabase-js';
 
 export type PostStatus = 'draft' | 'published';
 
+/** 게시판 분류. 순서대로 탭에 나온다. */
+export const POST_CATEGORIES = [
+  { value: 'notice', label: '공지사항' },
+  { value: 'thoughts', label: '에디터 생각' },
+  { value: 'changelog', label: '업데이트 로그' },
+] as const;
+
+export type PostCategory = (typeof POST_CATEGORIES)[number]['value'];
+export const DEFAULT_CATEGORY: PostCategory = 'thoughts';
+
+export function isPostCategory(value: unknown): value is PostCategory {
+  return POST_CATEGORIES.some((c) => c.value === value);
+}
+
+export function categoryLabel(value: string | null | undefined): string {
+  return POST_CATEGORIES.find((c) => c.value === value)?.label ?? '에디터 생각';
+}
+
 export interface Post {
   id: string;
   slug: string;
   title: string;
   summary: string;
   content: string;
+  category: PostCategory;
   cover_image: string | null;
   tags: string[];
   series: string | null;
@@ -42,11 +61,11 @@ export const MIN_INDEXABLE_TEXT_LENGTH = 300;
 /** 이 이상인 글에만 광고를 붙인다(공백 제외 본문 글자 수). */
 export const MIN_AD_TEXT_LENGTH = 800;
 
-/** /blog/tags 와 겹치지 않도록 쓰면 안 되는 주소 */
-const RESERVED_SLUGS = new Set(['tags', 'series', 'new']);
+/** /board/tags, /board/category 와 겹치지 않도록 쓰면 안 되는 주소 */
+const RESERVED_SLUGS = new Set(['tags', 'category', 'series', 'new']);
 
 export const POST_LIST_COLUMNS =
-  'id, slug, title, summary, content, cover_image, tags, series, author_name, status, published_at, created_at, updated_at';
+  'id, slug, title, summary, content, category, cover_image, tags, series, author_name, status, published_at, created_at, updated_at';
 
 export function isValidSlug(slug: string): boolean {
   return /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) && slug.length <= 80 && !RESERVED_SLUGS.has(slug);
@@ -157,6 +176,21 @@ export async function getPublishedPosts(client: SupabaseClient, limit = 100): Pr
   if (error) {
     // 마이그레이션 전이면 빈 목록으로 둔다(페이지가 500이 나지 않도록).
     if (!isMissingTableError(error)) console.error('getPublishedPosts error:', error);
+    return [];
+  }
+  return (data ?? []) as Post[];
+}
+
+export async function getPublishedPostsByCategory(client: SupabaseClient, category: PostCategory): Promise<Post[]> {
+  const { data, error } = await client
+    .from('posts')
+    .select(POST_LIST_COLUMNS)
+    .eq('status', 'published')
+    .eq('category', category)
+    .order('published_at', { ascending: false })
+    .limit(200);
+  if (error) {
+    if (!isMissingTableError(error)) console.error('getPublishedPostsByCategory error:', error);
     return [];
   }
   return (data ?? []) as Post[];

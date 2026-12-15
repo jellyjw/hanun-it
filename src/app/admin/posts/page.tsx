@@ -6,12 +6,19 @@ import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { MIN_AD_TEXT_LENGTH, MIN_INDEXABLE_TEXT_LENGTH, type PostStatus } from '@/lib/posts';
+import {
+  categoryLabel,
+  MIN_AD_TEXT_LENGTH,
+  MIN_INDEXABLE_TEXT_LENGTH,
+  type PostCategory,
+  type PostStatus,
+} from '@/lib/posts';
 
 interface PostRow {
   id: string;
   slug: string;
   title: string;
+  category: PostCategory;
   series: string | null;
   tags: string[];
   status: PostStatus;
@@ -53,10 +60,10 @@ export default function AdminPostsPage() {
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-bold">블로그 글</h1>
+          <h1 className="text-2xl font-bold">게시판 글</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            직접 쓴 글은 /blog에 공개됩니다. 공백 빼고 {MIN_INDEXABLE_TEXT_LENGTH}자 이상이면 검색에 노출되고,{' '}
-            {MIN_AD_TEXT_LENGTH}자 이상이면 광고가 붙어요.
+            공지사항·에디터 생각·업데이트 로그를 쓰면 /board에 공개됩니다. 공백 빼고 {MIN_INDEXABLE_TEXT_LENGTH}자
+            이상이면 검색에 노출되고, {MIN_AD_TEXT_LENGTH}자 이상이면 광고가 붙어요.
           </p>
         </div>
         <Button onClick={createPost} disabled={creating}>
@@ -94,7 +101,7 @@ export default function AdminPostsPage() {
                         {post.title || '(제목 없음)'}
                       </Link>
                       <p className="text-muted-foreground mt-0.5 text-xs">
-                        /blog/{post.slug}
+                        {categoryLabel(post.category)} · /board/{post.slug}
                         {post.series ? ` · 시리즈: ${post.series}` : ''}
                       </p>
                     </td>
