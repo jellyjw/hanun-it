@@ -31,13 +31,6 @@ export default function AboutPage() {
             도움이 되는지를 정리해 읽을 글을 고르기 쉽게 합니다.
           </li>
           <li>
-            <strong>이번 주 한눈 픽</strong>: 한눈IT 에디터가 매주 꼭 읽어볼 글을 직접 골라, 왜 읽을 만한지 추천 이유를
-            적어 소개합니다.{' '}
-            <Link href="/picks" className="text-blue-600 underline">
-              한눈 픽 보러 가기
-            </Link>
-          </li>
-          <li>
             <strong>분야별 분류와 검색</strong>: 프론트엔드, 백엔드, AI·데이터, 개인 블로그 등으로 나누고 제목·출처로
             검색할 수 있습니다.
           </li>

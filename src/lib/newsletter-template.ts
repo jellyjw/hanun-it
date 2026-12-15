@@ -1,4 +1,4 @@
-import { NewsletterArticle, NewsletterPick } from '@/types/newsletter';
+import { NewsletterArticle } from '@/types/newsletter';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://hanun-it.com';
 
@@ -21,51 +21,11 @@ function truncateText(text: string, maxLength: number): string {
   return text.slice(0, maxLength) + '...';
 }
 
-function escapeHtml(text: string): string {
-  return (text ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-}
-
-/** 운영자가 고르고 추천 이유를 쓴 '이번 주 한눈 픽'. 있으면 메일 맨 위에 싣는다. */
-function renderPickSection(pick: NewsletterPick | null): string {
-  if (!pick || pick.entries.length === 0) return '';
-  const items = pick.entries
-    .map(
-      (entry, i) => `
-      <tr>
-        <td style="padding: 14px 0; ${i === pick.entries.length - 1 ? '' : 'border-bottom: 1px solid #F3F4F6;'}">
-          <a href="${SITE_URL}/articles/${entry.id}" style="text-decoration: none; display: block;">
-            <p style="margin: 0 0 2px; font-size: 12px; color: ${COLORS.textMuted};">${String(i + 1).padStart(2, '0')} · ${escapeHtml(entry.source_name)}</p>
-            <p style="margin: 0 0 6px; font-size: 15px; font-weight: 700; color: ${COLORS.text}; line-height: 1.45;">${escapeHtml(entry.title)}</p>
-            <p style="margin: 0; font-size: 13px; color: #4B5563; line-height: 1.6;">${escapeHtml(truncateText(entry.comment, 220))}</p>
-          </a>
-        </td>
-      </tr>`,
-    )
-    .join('');
-  return `
-    <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #FFFFFF; border-radius: 12px; overflow: hidden;">
-      <tr>
-        <td style="padding: 18px 16px 4px;">
-          <p style="margin: 0 0 4px; font-size: 12px; font-weight: 700; color: #3B82F6;">이번 주 한눈 픽</p>
-          <p style="margin: 0; font-size: 17px; font-weight: 700; color: ${COLORS.text};">${escapeHtml(pick.title)}</p>
-          ${pick.intro ? `<p style="margin: 8px 0 0; font-size: 13px; color: ${COLORS.textSecondary}; line-height: 1.6;">${escapeHtml(truncateText(pick.intro, 300))}</p>` : ''}
-        </td>
-      </tr>
-      <tr>
-        <td style="padding: 0 16px 6px;">
-          <table style="width: 100%; border-collapse: collapse;">${items}</table>
-        </td>
-      </tr>
-      <tr>
-        <td style="padding: 4px 16px 18px;">
-          <a href="${SITE_URL}/picks/${pick.slug}" style="font-size: 13px; font-weight: 600; color: #3B82F6; text-decoration: none;">웹에서 전체 보기 &rarr;</a>
-        </td>
-      </tr>
-    </table>
-  `;
-}
-
-function renderArticleCard(article: NewsletterArticle, showViews: boolean = false, isLast: boolean = false): string {
+function renderArticleCard(
+  article: NewsletterArticle,
+  showViews: boolean = false,
+  isLast: boolean = false
+): string {
   const url = `${SITE_URL}/articles/${article.id}`;
   const borderStyle = isLast ? '' : 'border-bottom: 1px solid #F3F4F6;';
 
@@ -90,7 +50,11 @@ function renderArticleCard(article: NewsletterArticle, showViews: boolean = fals
   `;
 }
 
-function renderSection(title: string, articles: NewsletterArticle[], showViews: boolean = false): string {
+function renderSection(
+  title: string,
+  articles: NewsletterArticle[],
+  showViews: boolean = false
+): string {
   if (!articles.length) return '';
   return `
     <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px; background: #FFFFFF; border-radius: 12px; overflow: hidden;">
@@ -113,8 +77,7 @@ function renderSection(title: string, articles: NewsletterArticle[], showViews: 
 export function generateNewsletterHtml(
   newArticles: NewsletterArticle[],
   popularArticles: NewsletterArticle[],
-  unsubscribeUrl: string,
-  pick: NewsletterPick | null = null,
+  unsubscribeUrl: string
 ): string {
   const today = new Date();
   const dateString = today.toLocaleDateString('ko-KR', {
@@ -148,7 +111,6 @@ export function generateNewsletterHtml(
               <p style="margin: 0; font-size: 12px; color: ${COLORS.textSecondary};">국내 IT 기업들의 기술 블로그를 모았어요</p>
             </td>
           </tr>
-          <tr><td>${renderPickSection(pick)}</td></tr>
           <tr><td>${renderSection('신규 아티클', newArticles, false)}</td></tr>
           <tr><td>${renderSection('인기 아티클 TOP 3', popularArticles, true)}</td></tr>
           <tr>

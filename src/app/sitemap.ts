@@ -1,7 +1,6 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { EXCLUDED_SOURCES_FILTER, hasOriginalSummary } from '@/utils/articleQuality';
-import { getPublishedPicks } from '@/lib/picks';
 
 // 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
 export const revalidate = 86400;
@@ -49,21 +48,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
           priority: 0.7,
         })) || [];
 
-    // 운영자가 직접 쓴 '한눈 픽'(자체 콘텐츠). 공개된 픽이 있을 때만 목록 페이지도 넣는다.
-    const picks = await getPublishedPicks(supabase, 200);
-    const pickPages: MetadataRoute.Sitemap = picks.length
-      ? [
-          { url: `${baseUrl}/picks`, lastModified: picks[0].updated_at, changeFrequency: 'weekly', priority: 0.9 },
-          ...picks.map((pick) => ({
-            url: `${baseUrl}/picks/${pick.slug}`,
-            lastModified: pick.updated_at,
-            changeFrequency: 'monthly' as const,
-            priority: 0.8,
-          })),
-        ]
-      : [];
-
-    return [...staticPages, ...pickPages, ...articlePages];
+    return [...staticPages, ...articlePages];
   } catch (error) {
     console.error('Error generating sitemap:', error);
     return staticPages;
