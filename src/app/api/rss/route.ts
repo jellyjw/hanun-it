@@ -1,26 +1,19 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isSpamArticle } from '@/utils/articleQuality';
 import { revalidatePath } from 'next/cache';
-import Parser from 'rss-parser';
 import { createClient } from '@/utils/supabase/server';
 import { RSS_SOURCES } from '@/utils/constants';
 import { extractThumbnailFromUrl } from '@/lib/thumbnailExtractor';
 import { processArticleContent } from '@/utils/markdown';
 import { ArticleSummarizer } from '@/lib/summarizer/summarizer';
-import { summarizePendingArticles } from '@/lib/summarizer/pendingSummaries';
+import { backfillInsights, summarizePendingArticles } from '@/lib/summarizer/pendingSummaries';
 import { checkIsAdmin } from '@/lib/admin';
+import { createRssParser } from '@/lib/rss/parser';
 
-const parser = new Parser({
-  customFields: {
-    item: [
-      'content:encoded',
-      'content',
-      'media:content',
-      'media:thumbnail',
-      'enclosure',
-    ],
-  },
-});
+const parser = createRssParser();
+
+/** 수집 1회당 출처별로 새로 넣는 최대 글 수 */
+const MAX_NEW_ITEMS_PER_SOURCE = 5;
 
 // RSS 아이템에서 직접 이미지 URL 추출
 function extractImageFromRssItem(item: any): string | null {
@@ -113,7 +106,7 @@ export async function GET(request: NextRequest) {
     // RSS 소스를 5개씩 배치로 처리
     for (let i = 0; i < RSS_SOURCES.length; i += BATCH_SIZE) {
       const batch = RSS_SOURCES.slice(i, i + BATCH_SIZE);
-      
+
       await Promise.all(
         batch.map(async (source) => {
           try {
@@ -133,9 +126,15 @@ export async function GET(request: NextRequest) {
               }
               existing?.forEach((row: { link: string }) => existingLinks.add(row.link));
             }
-            const newItems = feed.items.filter(
-              (item: any) => item.link && !existingLinks.has(item.link) && !isSpamArticle(item),
-            );
+            // 한 번 수집할 때 출처마다 최신 글 MAX_NEW_ITEMS_PER_SOURCE개까지만 넣는다.
+            // GeekNews처럼 하루 수십 건 올라오는 피드가 목록을 덮지 않게 하고, 수집 CPU(썸네일 크롤링)도 줄인다.
+            const newItems = feed.items
+              .filter((item: any) => item.link && !existingLinks.has(item.link) && !isSpamArticle(item))
+              .sort(
+                (a: any, b: any) =>
+                  (Date.parse(b.isoDate || b.pubDate) || 0) - (Date.parse(a.isoDate || a.pubDate) || 0),
+              )
+              .slice(0, MAX_NEW_ITEMS_PER_SOURCE);
 
             // 썸네일 추출을 위한 Promise들을 수집하되, 실패해도 계속 진행
             const articlePromises = newItems.map(async (item: any) => {
@@ -154,7 +153,7 @@ export async function GET(request: NextRequest) {
                 try {
                   thumbnailUrl = await Promise.race([
                     extractThumbnailFromUrl(item.link),
-                    new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)) // 3초 타임아웃
+                    new Promise<null>((resolve) => setTimeout(() => resolve(null), 3000)), // 3초 타임아웃
                   ]);
                 } catch (error) {
                   console.warn(`썸네일 추출 실패 (${item.link}):`, error);
@@ -194,12 +193,12 @@ export async function GET(request: NextRequest) {
           } catch (error) {
             console.error(`RSS 피드 처리 실패 (${source.name}):`, error);
           }
-        })
+        }),
       );
 
       // 배치 간 잠깐 대기 (서버 부하 방지)
       if (i + BATCH_SIZE < RSS_SOURCES.length) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+        await new Promise((resolve) => setTimeout(resolve, 100));
       }
     }
 
@@ -208,14 +207,27 @@ export async function GET(request: NextRequest) {
     // Gemini 응답을 기다리는 시간은 Active CPU로 잡히지 않는다. 호출하는 Supabase Edge Function의
     // 실행 시간 제한(무료 150초) 안에 끝나도록 예산을 둔다.
     let aiSummary: Awaited<ReturnType<typeof summarizePendingArticles>> | null = null;
+    let insightBackfill: Awaited<ReturnType<typeof backfillInsights>> | null = null;
     if (summarizer) {
+      const AI_BUDGET_MS = 90_000;
+      const aiStartedAt = Date.now();
+      // 상세 페이지는 ISR로 하루 캐시되므로 요약이 바로 보이도록 무효화한다.
+      const onSummarized = (id: string) => revalidatePath(`/articles/${id}`);
       try {
         aiSummary = await summarizePendingArticles(supabase, summarizer, {
           limit: 20,
-          budgetMs: 90_000,
-          // 상세 페이지는 ISR로 하루 캐시되므로 요약이 바로 보이도록 무효화한다.
-          onSummarized: (id) => revalidatePath(`/articles/${id}`),
+          budgetMs: AI_BUDGET_MS,
+          onSummarized,
         });
+        // 새 기사를 다 처리하고 시간이 남으면, 해설이 없는 기존 요약 기사에 한눈 해설을 채운다.
+        const remaining = AI_BUDGET_MS - (Date.now() - aiStartedAt);
+        if (aiSummary.stoppedBy === 'done' && remaining > 10_000) {
+          insightBackfill = await backfillInsights(supabase, summarizer, {
+            limit: 10,
+            budgetMs: remaining - 5_000,
+            onSummarized,
+          });
+        }
       } catch (error) {
         console.error('[Summarizer] 요약 단계 실패:', error);
       }
@@ -224,6 +236,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       message: `총 ${totalArticlesProcessed}개의 아티클을 처리했습니다.`,
       aiSummary: aiSummary ?? (summarizer ? 'failed' : 'disabled'),
+      insightBackfill,
     });
   } catch (error) {
     console.error('[API Error] /api/rss:', error);

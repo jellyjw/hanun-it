@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -41,7 +40,7 @@ export default function LikeButton({
   const liked = !user ? false : isLikeStatusLoading ? initialLiked : (likeStatus?.liked ?? initialLiked);
   const likeCount = isLikeStatusLoading ? initialLikeCount : (likeStatus?.likeCount ?? initialLikeCount);
 
-  const handleLikeToggle = async () => {
+  const handleLikeToggle = () => {
     if (!user) {
       toast({
         title: '로그인 필요',
@@ -51,21 +50,24 @@ export default function LikeButton({
       return;
     }
 
-    try {
-      const result = await likeMutation.mutateAsync({ articleId, articleType });
-
-      if (result.success) {
-        const newLiked = result.liked;
-        onLikeChange?.(newLiked, likeCount);
-      }
-    } catch (error) {
-      console.error('좋아요 처리 중 오류:', error);
-      toast({
-        title: '오류',
-        description: '좋아요 처리 중 오류가 발생했습니다.',
-        variant: 'destructive',
-      });
-    }
+    // 하트는 누르는 즉시 바뀐다(useLikeMutation의 낙관적 업데이트). 요청이 끝나기 전 연타는 무시한다.
+    if (likeMutation.isPending) return;
+    likeMutation.mutate(
+      { articleId, articleType },
+      {
+        onSuccess: (result) => {
+          if (result.success) onLikeChange?.(result.liked, likeCount);
+        },
+        onError: (error) => {
+          console.error('좋아요 처리 중 오류:', error);
+          toast({
+            title: '오류',
+            description: '좋아요 처리 중 오류가 발생했습니다.',
+            variant: 'destructive',
+          });
+        },
+      },
+    );
   };
 
   if (variant === 'compact') {
@@ -74,12 +76,13 @@ export default function LikeButton({
         variant="ghost"
         size="sm"
         onClick={handleLikeToggle}
-        disabled={likeMutation.isPending || isLikeStatusLoading}
+        disabled={isLikeStatusLoading}
         className={`group relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 ${
           liked
             ? 'bg-red-50 text-red-600 hover:bg-red-100'
             : 'bg-gray-50 text-gray-600 hover:bg-red-50 hover:text-red-500'
-        }`}>
+        }`}
+      >
         <Heart
           className={`h-4 w-4 transition-all duration-200 ${
             liked ? 'fill-current text-red-500' : 'fill-none group-hover:fill-red-100'
@@ -95,10 +98,11 @@ export default function LikeButton({
       variant="ghost"
       size="sm"
       onClick={handleLikeToggle}
-      disabled={likeMutation.isPending || isLikeStatusLoading}
+      disabled={isLikeStatusLoading}
       className={`group flex h-auto flex-col items-center gap-1 rounded-xl px-3 py-2 transition-all duration-200 hover:scale-105 ${
         liked ? 'bg-red-50 text-red-600' : 'text-gray-500 hover:bg-red-50 hover:text-red-500'
-      }`}>
+      }`}
+    >
       <Heart
         className={`h-5 w-5 transition-all duration-200 ${
           liked ? 'scale-110 fill-current text-red-500' : 'fill-none group-hover:scale-110 group-hover:fill-red-100'
