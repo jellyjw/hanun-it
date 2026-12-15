@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { Heart } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/hooks/use-toast';
@@ -41,7 +40,7 @@ export default function LikeButton({
   const liked = !user ? false : isLikeStatusLoading ? initialLiked : (likeStatus?.liked ?? initialLiked);
   const likeCount = isLikeStatusLoading ? initialLikeCount : (likeStatus?.likeCount ?? initialLikeCount);
 
-  const handleLikeToggle = async () => {
+  const handleLikeToggle = () => {
     if (!user) {
       toast({
         title: '로그인하면 좋아요를 누를 수 있어요',
@@ -50,20 +49,23 @@ export default function LikeButton({
       return;
     }
 
-    try {
-      const result = await likeMutation.mutateAsync({ articleId, articleType });
-
-      if (result.success) {
-        const newLiked = result.liked;
-        onLikeChange?.(newLiked, likeCount);
-      }
-    } catch (error) {
-      console.error('좋아요 처리 중 오류:', error);
-      toast({
-        title: '좋아요를 반영하지 못했어요',
-        variant: 'error',
-      });
-    }
+    // 하트는 누르는 즉시 바뀐다(useLikeMutation의 낙관적 업데이트). 요청이 끝나기 전 연타는 무시한다.
+    if (likeMutation.isPending) return;
+    likeMutation.mutate(
+      { articleId, articleType },
+      {
+        onSuccess: (result) => {
+          if (result.success) onLikeChange?.(result.liked, likeCount);
+        },
+        onError: (error) => {
+          console.error('좋아요 처리 중 오류:', error);
+          toast({
+            title: '좋아요를 반영하지 못했어요',
+            variant: 'error',
+          });
+        },
+      },
+    );
   };
 
   if (variant === 'compact') {
@@ -72,7 +74,7 @@ export default function LikeButton({
         variant="ghost"
         size="sm"
         onClick={handleLikeToggle}
-        disabled={likeMutation.isPending || isLikeStatusLoading}
+        disabled={isLikeStatusLoading}
         className={`group relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-all duration-200 hover:scale-105 ${
           liked
             ? 'bg-red-50 text-red-600 hover:bg-red-100'
@@ -94,7 +96,7 @@ export default function LikeButton({
       variant="ghost"
       size="sm"
       onClick={handleLikeToggle}
-      disabled={likeMutation.isPending || isLikeStatusLoading}
+      disabled={isLikeStatusLoading}
       className={`group flex h-auto flex-col items-center gap-1 rounded-xl px-3 py-2 transition-all duration-200 hover:scale-105 ${
         liked ? 'bg-red-50 text-red-600' : 'text-gray-500 hover:bg-red-50 hover:text-red-500'
       }`}

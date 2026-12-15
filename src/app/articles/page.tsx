@@ -1,9 +1,9 @@
 import type { Metadata } from 'next';
 import ArticlesClient from './ArticlesClient';
 import { createPublicClient } from '@/utils/supabase/server';
-import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
 import type { ArticlesResponse } from '@/types/articles';
-import { ARTICLE_LIST_SELECT, INITIAL_LIST_LIMIT } from './listQuery';
+import { INITIAL_LIST_LIMIT } from './listQuery';
+import { fetchMixedDomesticLatest } from './mixedList';
 
 // 첫 화면(국내·최신순 1페이지) 목록을 서버에서 미리 그려 둔다. 1시간마다 다시 만든다(ISR).
 // 검색엔진·애드센스 크롤러도 사람과 같은 목록을 첫 HTML에서 본다.
@@ -11,16 +11,9 @@ export const revalidate = 3600;
 
 async function getInitialArticles(): Promise<ArticlesResponse | null> {
   try {
-    const supabase = createPublicClient();
-    const { data, error, count } = await supabase
-      .from('articles')
-      .select(ARTICLE_LIST_SELECT, { count: 'exact' })
-      .not('source_name', 'in', EXCLUDED_SOURCES_FILTER)
-      .eq('is_domestic', true)
-      .order('pub_date', { ascending: false })
-      .range(0, INITIAL_LIST_LIMIT - 1);
-    if (error || !data) return null;
-    const total = count ?? data.length;
+    // GeekNews가 첫 화면을 덮지 않게 페이지마다 일정 개수만 섞는다(mixedList.ts).
+    const { articles, total } = await fetchMixedDomesticLatest(createPublicClient(), 1, INITIAL_LIST_LIMIT);
+    const data = articles;
     const totalPages = Math.ceil(total / INITIAL_LIST_LIMIT);
     return {
       success: true,

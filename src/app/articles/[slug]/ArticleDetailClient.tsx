@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { ArticleSkeleton } from '@/components/skeleton/ArticleSkeleton';
 import LikeButton from '@/components/articles/LikeButton';
 import ShareButton from '@/components/articles/ShareButton';
+import ArticleInsightPanel from '@/components/articles/ArticleInsightPanel';
 import { useLikeStatus } from '@/hooks/useLikeStatus';
 import { useGetArticle } from '@/hooks/useGetArticle';
 import { Header } from '@/components/header/Header';
@@ -369,9 +370,11 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                       <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
                     </span>
                     <h2 id="ai-summary-title" className="text-[17px] font-bold text-gray-900">
-                      AI 요약
+                      한눈 해설
                     </h2>
                   </div>
+
+                  <ArticleInsightPanel insight={article.insight} content={article.content} />
 
                   <ul className="space-y-1.5">
                     {(article.summary as string)
@@ -394,7 +397,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                       })}
                   </ul>
                   <p className="mt-4 text-[12px] text-gray-400">
-                    한눈IT가 원문을 AI로 요약했어요. 정확한 내용은 원문에서 확인해 주세요.
+                    한눈IT가 원문을 AI로 요약·분석했어요. 정확한 내용은 원문에서 확인해 주세요.
                   </p>
                 </section>
 
