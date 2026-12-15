@@ -12,21 +12,25 @@ interface ArticleGridProps {
 }
 
 function EmptyState({ selectedCategory, searchValue }: { selectedCategory: string; searchValue: string }) {
-  const title = selectedCategory === 'videos' ? '영상을 불러올 수 없습니다' : '아티클이 없습니다';
+  const title =
+    selectedCategory === 'videos'
+      ? '영상을 불러오지 못했어요'
+      : searchValue.trim()
+        ? '검색 결과가 없어요'
+        : '아직 올라온 글이 없어요';
   const description =
     selectedCategory === 'videos'
-      ? 'YouTube 영상 조회 중 오류가 발생했습니다.\n잠시 후 다시 시도해주세요.'
+      ? 'YouTube에서 영상을 가져오지 못했어요.\n잠시 후 다시 시도해 주세요.'
       : searchValue.trim()
-        ? '다른 검색어를 시도해보세요'
-        : '선택한 카테고리에 아직 등록된 아티클이 없습니다.\n곧 새로운 콘텐츠가 추가될 예정입니다.';
+        ? '다른 단어로 검색해 보세요.'
+        : '새 글이 들어오면 여기에 바로 보여드릴게요.';
 
   return (
     <div className="col-span-full">
-      <div className="rounded-lg bg-gray-50 py-24 text-center sm:py-32">
+      <div className="rounded-3xl bg-gray-50 py-20 text-center sm:py-28">
         <div className="mx-auto max-w-md px-4">
-          <div className="mb-4 text-6xl">📭</div>
-          <h3 className="mb-3 text-xl font-semibold text-gray-900 sm:text-2xl">{title}</h3>
-          <p className="whitespace-pre-wrap text-sm text-gray-600 sm:text-base">{description}</p>
+          <h3 className="mb-2 text-[20px] font-bold text-gray-900">{title}</h3>
+          <p className="whitespace-pre-wrap text-[15px] leading-relaxed text-gray-600">{description}</p>
         </div>
       </div>
     </div>
@@ -36,7 +40,7 @@ function EmptyState({ selectedCategory, searchValue }: { selectedCategory: strin
 /** 아티클/영상 카드 그리드. 데이터가 없으면 빈 상태를 보여준다. */
 export function ArticleGrid({ articles, selectedCategory, searchValue, failedImages, onImageError }: ArticleGridProps) {
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+    <div className="grid grid-cols-1 gap-x-5 gap-y-9 sm:grid-cols-2 lg:grid-cols-3 lg:gap-x-6 lg:gap-y-10">
       {articles.length > 0 ? (
         articles.map((article) => (
           <ArticleCard

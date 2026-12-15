@@ -3,10 +3,9 @@
 import { useState } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { DotsLoader } from '@/components/ui/DotsLoader';
+import { TextField, RevealButton } from '@/components/ui/TextField';
 
 export default function PasswordChangeForm() {
   const { isSocialLogin } = useAuth();
@@ -17,6 +16,7 @@ export default function PasswordChangeForm() {
   const [showNewPassword, setShowNewPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [open, setOpen] = useState(false);
 
   const getPasswordStrength = (password: string) => {
     if (!password) return { level: 0, text: '', color: '' };
@@ -28,27 +28,26 @@ export default function PasswordChangeForm() {
     if (/[0-9]/.test(password)) score++;
     if (/[^A-Za-z0-9]/.test(password)) score++;
 
-    if (score <= 2) return { level: 1, text: '약함', color: 'bg-red-400' };
-    if (score <= 3) return { level: 2, text: '보통', color: 'bg-amber-400' };
-    if (score <= 4) return { level: 3, text: '강함', color: 'bg-emerald-400' };
-    return { level: 4, text: '매우 강함', color: 'bg-emerald-500' };
+    if (score <= 2) return { level: 1, text: '조금 약해요', color: 'bg-red-500' };
+    if (score <= 3) return { level: 2, text: '괜찮아요', color: 'bg-amber-400' };
+    return { level: 3, text: '안전해요', color: 'bg-brand-500' };
   };
 
   const passwordStrength = getPasswordStrength(newPassword);
 
   async function handleChangePassword() {
     if (!newPassword || !confirmPassword) {
-      toast({ title: '새 비밀번호를 입력해주세요.', variant: 'error' });
+      toast({ title: '새 비밀번호를 입력해 주세요', variant: 'error' });
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      toast({ title: '새 비밀번호가 일치하지 않습니다.', variant: 'error' });
+      toast({ title: '새 비밀번호가 서로 달라요', variant: 'error' });
       return;
     }
 
     if (newPassword.length < 8) {
-      toast({ title: '비밀번호는 최소 8자 이상이어야 합니다.', variant: 'error' });
+      toast({ title: '비밀번호는 8자 이상이어야 해요', variant: 'error' });
       return;
     }
 
@@ -64,16 +63,17 @@ export default function PasswordChangeForm() {
       const data = await response.json();
 
       if (!data.success) {
-        toast({ title: data.error || '비밀번호 변경에 실패했습니다.', variant: 'error' });
+        toast({ title: data.error || '비밀번호를 바꾸지 못했어요', variant: 'error' });
         return;
       }
 
-      toast({ title: '비밀번호가 변경되었습니다.', variant: 'success' });
+      toast({ title: '비밀번호를 바꿨어요', variant: 'success' });
       setNewPassword('');
       setConfirmPassword('');
+      setOpen(false);
     } catch (error) {
       console.error('비밀번호 변경 오류:', error);
-      toast({ title: '비밀번호 변경 중 오류가 발생했습니다.', variant: 'error' });
+      toast({ title: '비밀번호를 바꾸지 못했어요', variant: 'error' });
     } finally {
       setLoading(false);
     }
@@ -81,94 +81,93 @@ export default function PasswordChangeForm() {
 
   if (isSocialLogin) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <h3 className="text-sm font-semibold">비밀번호 변경</h3>
-          <p className="text-muted-foreground mt-1.5 text-sm">소셜 로그인 계정은 비밀번호를 변경할 수 없습니다.</p>
-        </CardContent>
-      </Card>
+      <div className="py-5">
+        <p className="text-[16px] font-semibold text-gray-900">비밀번호</p>
+        <p className="mt-0.5 text-[14px] text-gray-500">소셜 계정으로 로그인해서 비밀번호가 따로 없어요.</p>
+      </div>
     );
   }
 
-  return (
-    <Card>
-      <CardContent className="p-6">
-        <h3 className="text-sm font-semibold">비밀번호 변경</h3>
+  const mismatch = !!confirmPassword && newPassword !== confirmPassword;
 
-        <div className="mt-4 space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor="newPassword" className="text-muted-foreground text-xs">
-              새 비밀번호
-            </Label>
-            <div className="relative">
-              <Input
-                id="newPassword"
-                type={showNewPassword ? 'text' : 'password'}
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="8자 이상"
-                className="pr-14 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword(!showNewPassword)}
-                className="text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 text-xs hover:text-foreground">
-                {showNewPassword ? '숨기기' : '보기'}
-              </button>
-            </div>
+  return (
+    <div className="py-5">
+      <div className="flex items-center gap-4">
+        <div className="min-w-0 flex-1">
+          <p className="text-[16px] font-semibold text-gray-900">비밀번호</p>
+          <p className="mt-0.5 text-[14px] text-gray-500">8자 이상, 대소문자와 숫자를 섞어 주세요.</p>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="shrink-0 px-3.5"
+          aria-expanded={open}
+          aria-controls="password-form"
+          onClick={() => setOpen(!open)}
+        >
+          {open ? '닫기' : '변경'}
+        </Button>
+      </div>
+
+      {open && (
+        <form
+          id="password-form"
+          className="mt-5 space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            handleChangePassword();
+          }}
+        >
+          <div className="space-y-2.5">
+            <TextField
+              id="newPassword"
+              label="새 비밀번호"
+              type={showNewPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="8자 이상"
+              trailing={<RevealButton shown={showNewPassword} onToggle={() => setShowNewPassword(!showNewPassword)} />}
+            />
             {newPassword && (
-              <div className="flex items-center gap-2 pt-1">
-                <div className="flex flex-1 gap-0.5">
-                  {[1, 2, 3, 4].map((level) => (
-                    <div
+              <div className="flex items-center gap-3" aria-live="polite">
+                <div className="flex flex-1 gap-1">
+                  {[1, 2, 3].map((level) => (
+                    <span
                       key={level}
-                      className={`h-0.5 flex-1 rounded-full transition-colors ${
+                      className={`h-1 flex-1 rounded-full transition-colors ${
                         level <= passwordStrength.level ? passwordStrength.color : 'bg-gray-200'
                       }`}
                     />
                   ))}
                 </div>
-                <span className="text-muted-foreground text-[11px]">{passwordStrength.text}</span>
+                <span className="text-[12px] font-semibold text-gray-500">{passwordStrength.text}</span>
               </div>
             )}
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="confirmPassword" className="text-muted-foreground text-xs">
-              비밀번호 확인
-            </Label>
-            <div className="relative">
-              <Input
-                id="confirmPassword"
-                type={showConfirmPassword ? 'text' : 'password'}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="비밀번호 확인"
-                className="pr-14 text-sm"
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                className="text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 text-xs hover:text-foreground">
-                {showConfirmPassword ? '숨기기' : '보기'}
-              </button>
-            </div>
-            {confirmPassword && newPassword !== confirmPassword && (
-              <p className="text-[11px] text-red-500">비밀번호가 일치하지 않습니다.</p>
-            )}
-          </div>
-
-          <p className="text-muted-foreground text-[11px]">대문자, 소문자, 숫자를 포함해주세요.</p>
-
+          <TextField
+            id="confirmPassword"
+            label="새 비밀번호 확인"
+            type={showConfirmPassword ? 'text' : 'password'}
+            autoComplete="new-password"
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            placeholder="한 번 더 입력해 주세요"
+            error={mismatch ? '비밀번호가 서로 달라요' : undefined}
+            trailing={
+              <RevealButton shown={showConfirmPassword} onToggle={() => setShowConfirmPassword(!showConfirmPassword)} />
+            }
+          />
           <Button
-            onClick={handleChangePassword}
-            disabled={loading || !newPassword || !confirmPassword || newPassword !== confirmPassword}
-            size="sm"
-            className="w-full">
-            {loading ? '변경 중...' : '비밀번호 변경'}
+            type="submit"
+            size="lg"
+            className="w-full"
+            disabled={loading || !newPassword || !confirmPassword || mismatch}
+          >
+            {loading ? <DotsLoader label="바꾸는 중" tone="light" /> : '비밀번호 바꾸기'}
           </Button>
-        </div>
-      </CardContent>
-    </Card>
+        </form>
+      )}
+    </div>
   );
 }

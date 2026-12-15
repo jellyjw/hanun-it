@@ -8,7 +8,7 @@ interface ArticleInsightPanelProps {
 }
 
 const LEVEL_STYLE: Record<string, string> = {
-  입문: 'bg-emerald-50 text-emerald-700',
+  입문: 'bg-brand-50 text-brand-700',
   중급: 'bg-blue-50 text-blue-700',
   고급: 'bg-violet-50 text-violet-700',
 };
@@ -23,7 +23,7 @@ export default function ArticleInsightPanel({ insight: rawInsight, content }: Ar
   if (!insight && !minutes) return null;
 
   return (
-    <div className="not-prose mb-5 space-y-3 border-b border-gray-100 pb-5">
+    <div className="not-prose mb-5 space-y-3 border-b border-gray-200 pb-5">
       <div className="flex flex-wrap items-center gap-2 text-xs">
         {insight && (
           <span
@@ -34,7 +34,7 @@ export default function ArticleInsightPanel({ insight: rawInsight, content }: Ar
           </span>
         )}
         {minutes && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-gray-100 px-2.5 py-1 font-medium text-gray-600">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 font-medium text-gray-600">
             <Clock className="h-3.5 w-3.5" />
             원문 약 {minutes}분
           </span>
@@ -43,7 +43,7 @@ export default function ArticleInsightPanel({ insight: rawInsight, content }: Ar
           <Link
             key={keyword}
             href={`/articles?search=${encodeURIComponent(keyword)}`}
-            className="rounded-full border border-gray-200 px-2.5 py-1 text-gray-600 transition-colors hover:border-blue-300 hover:text-blue-600"
+            className="rounded-full border border-gray-200 bg-white px-2.5 py-1 text-gray-600 transition-colors hover:border-brand-300 hover:text-brand-700"
           >
             #{keyword}
           </Link>
@@ -51,7 +51,7 @@ export default function ArticleInsightPanel({ insight: rawInsight, content }: Ar
       </div>
       {insight && (
         <p className="flex items-start gap-1.5 text-sm leading-relaxed text-gray-700" style={{ wordBreak: 'keep-all' }}>
-          <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" />
+          <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" />
           <span>
             <span className="font-semibold text-gray-900">이런 분께 추천해요 </span>
             {insight.audience}

@@ -29,7 +29,7 @@ export default function AccountForm({ user }: { user: User | null }) {
     } catch (error) {
       console.error('사용자 데이터 로드 오류:', error);
       toast({
-        title: '사용자 데이터를 불러오는 중 오류가 발생했습니다!',
+        title: '프로필을 불러오지 못했어요',
         variant: 'error',
       });
     } finally {
@@ -68,13 +68,13 @@ export default function AccountForm({ user }: { user: User | null }) {
 
       if (error) throw error;
       toast({
-        title: '프로필이 업데이트되었습니다!',
+        title: '프로필을 저장했어요',
         variant: 'success',
       });
     } catch (error) {
       console.error('프로필 업데이트 오류:', error);
       toast({
-        title: '프로필 업데이트 중 오류가 발생했습니다!',
+        title: '프로필을 저장하지 못했어요',
         variant: 'error',
       });
     } finally {

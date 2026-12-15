@@ -1,7 +1,3 @@
-'use client';
-
-import { Globe, MapPin, Code, Palette, Database, Smartphone, Monitor, Cpu } from 'lucide-react';
-
 interface FallbackThumbnailProps {
   title: string;
   category?: string;
@@ -10,212 +6,80 @@ interface FallbackThumbnailProps {
   className?: string;
 }
 
-// 카테고리별 색상 및 아이콘 정의
-const getCategoryStyle = (category: string, isDomestic: boolean) => {
-  const styles = {
-    // 프론트엔드 관련
-    frontend: {
-      gradient: 'from-blue-400 via-purple-500 to-blue-600',
-      icon: Code,
-      textColor: 'text-white',
-    },
-    react: {
-      gradient: 'from-cyan-400 via-blue-500 to-blue-600',
-      icon: Code,
-      textColor: 'text-white',
-    },
-    vue: {
-      gradient: 'from-green-400 via-emerald-500 to-green-600',
-      icon: Code,
-      textColor: 'text-white',
-    },
-    angular: {
-      gradient: 'from-red-400 via-red-500 to-red-600',
-      icon: Code,
-      textColor: 'text-white',
-    },
+// 썸네일이 없는 글에 붙이는 표지. 그라디언트 없이 옅은 단색 바탕 + 진한 같은 색 글자로 그린다.
+// 같은 출처는 항상 같은 색이 나오도록 출처 이름으로 색을 고른다.
+const TONES = [
+  { bg: '#E8F3FF', fg: '#1B64DA' }, // blue
+  { bg: '#E6F7EF', fg: '#0E7C52' }, // green
+  { bg: '#FFF1E6', fg: '#B5530C' }, // orange
+  { bg: '#F3EDFC', fg: '#6B3FB0' }, // purple
+  { bg: '#E5F6F7', fg: '#0B7480' }, // teal
+  { bg: '#F2F4F6', fg: '#333D4B' }, // grey
+] as const;
 
-    // 백엔드 관련
-    backend: {
-      gradient: 'from-gray-600 via-gray-700 to-gray-800',
-      icon: Database,
-      textColor: 'text-white',
-    },
-    nodejs: {
-      gradient: 'from-green-500 via-green-600 to-green-700',
-      icon: Database,
-      textColor: 'text-white',
-    },
+function pickTone(seed: string) {
+  let hash = 0;
+  for (let i = 0; i < seed.length; i++) hash = (hash * 31 + seed.charCodeAt(i)) >>> 0;
+  return TONES[hash % TONES.length];
+}
 
-    // 모바일
-    mobile: {
-      gradient: 'from-purple-400 via-pink-500 to-purple-600',
-      icon: Smartphone,
-      textColor: 'text-white',
-    },
-    ios: {
-      gradient: 'from-gray-400 via-gray-500 to-gray-600',
-      icon: Smartphone,
-      textColor: 'text-white',
-    },
-    android: {
-      gradient: 'from-green-400 via-green-500 to-green-600',
-      icon: Smartphone,
-      textColor: 'text-white',
-    },
+const TECH_KEYWORDS = [
+  'react native',
+  'react',
+  'vue',
+  'angular',
+  'svelte',
+  'next.js',
+  'nuxt',
+  'typescript',
+  'javascript',
+  'python',
+  'kotlin',
+  'swift',
+  'flutter',
+  'java',
+  'node.js',
+  'spring',
+  'django',
+  'fastapi',
+  'docker',
+  'kubernetes',
+  'aws',
+  'gcp',
+  'firebase',
+  'mongodb',
+  'postgresql',
+  'mysql',
+  'redis',
+  'graphql',
+  'llm',
+  'chatgpt',
+  'figma',
+  'design system',
+];
 
-    // 디자인
-    design: {
-      gradient: 'from-pink-400 via-rose-500 to-pink-600',
-      icon: Palette,
-      textColor: 'text-white',
-    },
-    ui: {
-      gradient: 'from-purple-400 via-violet-500 to-purple-600',
-      icon: Palette,
-      textColor: 'text-white',
-    },
-    ux: {
-      gradient: 'from-indigo-400 via-blue-500 to-indigo-600',
-      icon: Palette,
-      textColor: 'text-white',
-    },
-
-    // 기타
-    ai: {
-      gradient: 'from-orange-400 via-red-500 to-orange-600',
-      icon: Cpu,
-      textColor: 'text-white',
-    },
-    devops: {
-      gradient: 'from-teal-400 via-teal-500 to-teal-600',
-      icon: Monitor,
-      textColor: 'text-white',
-    },
-  };
-
-  // 카테고리별 스타일 찾기
-  const categoryKey = category?.toLowerCase() || '';
-  let style = styles[categoryKey as keyof typeof styles];
-
-  // 카테고리 매칭이 안되면 국내/해외별 기본 스타일
-  if (!style) {
-    if (isDomestic) {
-      style = {
-        gradient: 'from-emerald-400 via-teal-500 to-emerald-600',
-        icon: MapPin,
-        textColor: 'text-white',
-      };
-    } else {
-      style = {
-        gradient: 'from-sky-400 via-blue-500 to-sky-600',
-        icon: Globe,
-        textColor: 'text-white',
-      };
-    }
-  }
-
-  return style;
-};
-
-// 제목에서 키워드 추출
-const extractKeyword = (title: string, sourceName: string) => {
+// 제목에서 대표 키워드를 뽑는다. 없으면 제목 앞부분을 쓴다.
+function extractKeyword(title: string) {
   const lowerTitle = title.toLowerCase();
-
-  // 기술 키워드 우선 추출
-  const techKeywords = [
-    'react',
-    'vue',
-    'angular',
-    'svelte',
-    'next.js',
-    'nuxt',
-    'typescript',
-    'javascript',
-    'python',
-    'java',
-    'kotlin',
-    'swift',
-    'flutter',
-    'react native',
-    'node.js',
-    'express',
-    'spring',
-    'django',
-    'fastapi',
-    'docker',
-    'kubernetes',
-    'aws',
-    'azure',
-    'gcp',
-    'firebase',
-    'mongodb',
-    'postgresql',
-    'mysql',
-    'redis',
-    'graphql',
-    'rest api',
-    'microservice',
-    'ai',
-    'ml',
-    'machine learning',
-    'deep learning',
-    'chatgpt',
-    'design system',
-    'figma',
-    'ui',
-    'ux',
-    'design',
-  ];
-
-  for (const keyword of techKeywords) {
-    if (lowerTitle.includes(keyword)) {
-      return keyword.toUpperCase();
-    }
+  for (const keyword of TECH_KEYWORDS) {
+    if (lowerTitle.includes(keyword)) return keyword.toUpperCase();
   }
+  const words = title.split(' ').filter(Boolean);
+  return words.slice(0, 3).join(' ');
+}
 
-  // 기술 키워드가 없으면 소스명 사용
-  if (sourceName.length <= 8) {
-    return sourceName;
-  }
-
-  // 제목의 첫 번째 중요한 단어 추출
-  const words = title.split(' ').filter((word) => word.length > 2);
-  return words[0]?.substring(0, 8) || sourceName.substring(0, 8);
-};
-
-export default function FallbackThumbnail({
-  title,
-  category,
-  sourceName,
-  isDomestic,
-  className = '',
-}: FallbackThumbnailProps) {
-  const style = getCategoryStyle(category || '', isDomestic);
-  const keyword = extractKeyword(title, sourceName);
-  const Icon = style.icon;
+export default function FallbackThumbnail({ title, sourceName, className = '' }: FallbackThumbnailProps) {
+  const tone = pickTone(sourceName || title);
+  const keyword = extractKeyword(title);
 
   return (
     <div
-      className={`relative h-full w-full bg-gradient-to-br ${style.gradient} flex flex-col items-center justify-center p-4 ${className}`}
+      className={`flex h-full w-full flex-col justify-between p-4 sm:p-5 ${className}`}
+      style={{ backgroundColor: tone.bg, color: tone.fg }}
+      aria-hidden="true"
     >
-      {/* 배경 패턴 */}
-      <div className="absolute inset-0 opacity-10">
-        <div className="h-full w-full bg-[radial-gradient(circle_at_30%_30%,rgba(255,255,255,0.3),transparent_50%)]" />
-      </div>
-
-      {/* 아이콘 */}
-      <Icon className="mb-2 h-8 w-8 text-white/80" />
-
-      {/* 키워드 텍스트 */}
-      <div className={`text-center ${style.textColor}`}>
-        <div className="text-lg font-bold leading-tight tracking-tight">{keyword}</div>
-        {isDomestic && <div className="mt-1 text-xs opacity-75">🇰🇷 국내</div>}
-        {!isDomestic && <div className="mt-1 text-xs opacity-75">🌍 해외</div>}
-      </div>
-
-      {/* 소스명 */}
-      <div className="absolute bottom-2 left-2 max-w-[80%] truncate text-xs text-white/60">{sourceName}</div>
+      <span className="line-clamp-1 text-xs font-semibold sm:text-[13px]">{sourceName}</span>
+      <span className="line-clamp-2 text-lg font-bold leading-snug tracking-tight sm:text-xl">{keyword}</span>
     </div>
   );
 }

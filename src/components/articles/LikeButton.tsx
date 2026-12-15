@@ -43,9 +43,8 @@ export default function LikeButton({
   const handleLikeToggle = () => {
     if (!user) {
       toast({
-        title: '로그인 필요',
-        description: '좋아요 기능을 사용하려면 로그인이 필요합니다.',
-        variant: 'destructive',
+        title: '로그인하면 좋아요를 누를 수 있어요',
+        variant: 'info',
       });
       return;
     }
@@ -61,9 +60,8 @@ export default function LikeButton({
         onError: (error) => {
           console.error('좋아요 처리 중 오류:', error);
           toast({
-            title: '오류',
-            description: '좋아요 처리 중 오류가 발생했습니다.',
-            variant: 'destructive',
+            title: '좋아요를 반영하지 못했어요',
+            variant: 'error',
           });
         },
       },

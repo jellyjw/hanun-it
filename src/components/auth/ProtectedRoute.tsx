@@ -3,6 +3,7 @@
 import { useAuth } from '@/hooks/useAuth';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import { DotsLoader } from '@/components/ui/DotsLoader';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -21,8 +22,8 @@ export default function ProtectedRoute({ children, redirectTo = '/auth/login' }:
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center">
-        <div className="h-32 w-32 animate-spin rounded-full border-b-2 border-gray-900"></div>
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <DotsLoader label="계정을 확인하는 중" />
       </div>
     );
   }

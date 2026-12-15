@@ -131,19 +131,21 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
             ? 'border-gray-300 bg-gray-50 shadow-sm'
             : 'border-gray-200 bg-white hover:border-gray-300 hover:bg-gray-50/50'
         }`}
-        onClick={() => handleCategoryClick(category.id, category.type)}>
+        onClick={() => handleCategoryClick(category.id, category.type)}
+      >
         <CardContent className="px-3 py-3">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
               <div
                 className={`rounded-lg p-2 transition-all duration-300 ${
                   isSelected
-                    ? 'border border-blue-200 bg-blue-100'
-                    : 'border border-gray-200 bg-gray-100 group-hover:border-blue-200 group-hover:bg-blue-50'
-                }`}>
+                    ? 'border border-brand-200 bg-brand-100'
+                    : 'border border-gray-200 bg-gray-100 group-hover:border-brand-200 group-hover:bg-brand-50'
+                }`}
+              >
                 <Icon
                   className={`h-4 w-4 transition-colors duration-300 ${
-                    isSelected ? 'text-blue-600' : 'text-gray-600 group-hover:text-blue-500'
+                    isSelected ? 'text-brand-600' : 'text-gray-600 group-hover:text-brand-500'
                   }`}
                 />
               </div>
@@ -151,7 +153,8 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
                 <h3
                   className={`text-sm font-medium transition-colors duration-300 ${
                     isSelected ? 'text-gray-900' : 'text-gray-700 group-hover:text-gray-900'
-                  }`}>
+                  }`}
+                >
                   {category.label}
                 </h3>
                 <span className="text-xs text-gray-500">{category.description}</span>
@@ -163,8 +166,8 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
                   variant="outline"
                   className={`text-xs font-medium transition-colors duration-300 ${
                     isSelected
-                      ? "bg-blue-50 text-blue-700 border-blue-200"
-                      : "bg-gray-50 text-gray-600 border-gray-300 group-hover:bg-blue-50 group-hover:text-blue-600 group-hover:border-blue-200"
+                      ? "bg-brand-50 text-brand-700 border-brand-200"
+                      : "bg-gray-50 text-gray-600 border-gray-300 group-hover:bg-brand-50 group-hover:text-brand-600 group-hover:border-brand-200"
                   }`}
                 >
                   {category.count}
@@ -191,7 +194,8 @@ export function CategorySidebar({ selectedCategory, onCategoryChange, isOpen = t
 
       {/* 사이드바 */}
       <div
-        className={`fixed left-0 top-0 z-50 flex h-full w-64 transform flex-col gap-6 bg-white transition-transform duration-300 ease-in-out md:static md:z-auto md:h-auto md:transform-none ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} overflow-y-auto border-r border-gray-200 p-4`}>
+        className={`fixed left-0 top-0 z-50 flex h-full w-64 transform flex-col gap-6 bg-white transition-transform duration-300 ease-in-out md:static md:z-auto md:h-auto md:transform-none ${isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'} overflow-y-auto border-r border-gray-200 p-4`}
+      >
         {/* 모바일 닫기 버튼 */}
         {onClose && (
           <div className="mb-4 flex justify-end md:hidden">

@@ -14,7 +14,7 @@ export default function ContactPage() {
         <div className="rounded-lg bg-gray-50 p-4">
           <p className="font-medium text-gray-900">hanun.help@gmail.com</p>
           <p className="mt-1 text-sm text-gray-600">
-            <a href="mailto:hanun.help@gmail.com" className="text-purple-600 underline underline-offset-4">
+            <a href="mailto:hanun.help@gmail.com" className="text-brand-600 underline underline-offset-4">
               메일 보내기
             </a>
           </p>
@@ -35,7 +35,7 @@ export default function ContactPage() {
           </li>
           <li>
             <strong>개인정보 관련 문의</strong>: 회원 정보 조회·삭제, 뉴스레터 수신 거부 등은{' '}
-            <a href="/privacy" className="text-purple-600 underline underline-offset-4">
+            <a href="/privacy" className="text-brand-600 underline underline-offset-4">
               개인정보처리방침
             </a>
             을 참고해 주세요.

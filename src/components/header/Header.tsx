@@ -1,10 +1,10 @@
 'use client';
 
 import { RefreshCw, ImageIcon, Newspaper } from 'lucide-react';
-import { Button } from '@/components/ui/button';
 import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { Suspense } from 'react';
+import { Suspense, type ReactNode } from 'react';
+import { Logo } from '@/components/brand/Logo';
 
 interface HeaderProps {
   handleRefreshRSS: () => Promise<void>;
@@ -12,114 +12,100 @@ interface HeaderProps {
   handleRefreshITNews?: () => Promise<void>;
 }
 
+// 토스 디자인 가이드의 버튼 위계: 주요 액션은 파란 채움, 보조 액션은 회색 채움. 높이 40px(M), 라운드 12px.
+const primaryBtn =
+  'inline-flex h-10 items-center justify-center rounded-xl bg-brand-600 px-4 text-[15px] font-semibold text-white transition-colors duration-200 hover:bg-brand-700 active:bg-brand-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2';
+const secondaryBtn =
+  'inline-flex h-10 items-center justify-center rounded-xl bg-gray-100 px-4 text-[15px] font-semibold text-gray-800 transition-colors duration-200 hover:bg-gray-200 active:bg-gray-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2';
+const adminBtn =
+  'hidden h-8 items-center gap-1.5 rounded-[10px] bg-gray-100 px-3 text-[13px] font-semibold text-gray-700 transition-colors duration-200 hover:bg-gray-200 sm:inline-flex';
+
+const NAV = [
+  { href: '/articles', label: '아티클' },
+  { href: '/about', label: '소개' },
+];
+
+function HeaderShell({ children }: { children?: ReactNode }) {
+  return (
+    <header className="sticky top-0 z-50 border-b border-gray-200/70 bg-white/90 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-7xl items-center gap-6 px-4 sm:px-6">
+        <Link
+          href="/"
+          aria-label="한눈IT 홈"
+          className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
+        >
+          <Logo />
+        </Link>
+        <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
+          {NAV.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className="rounded-lg px-3 py-2 text-[15px] font-semibold text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900"
+            >
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+        <div className="ml-auto flex items-center gap-2">{children}</div>
+      </div>
+    </header>
+  );
+}
+
 function HeaderContent({ handleRefreshRSS, handleExtractThumbnails, handleRefreshITNews }: HeaderProps) {
-  const { user, isAuthenticated, isAdmin, signOut, loading } = useAuth();
+  const { isAuthenticated, isAdmin, signOut, loading } = useAuth();
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-md transition-all duration-300">
-      <div className="container mx-auto px-3 py-3 sm:px-6 sm:py-4">
-        <div className="flex items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="text-lg font-bold transition-colors hover:text-emerald-500 sm:text-xl">
-              한눈IT
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-2 sm:gap-3">
-            {loading ? null : !isAuthenticated ? (
-              <Link href="/auth/login">
-                <button className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md">
-                  로그인
-                </button>
-              </Link>
-            ) : (
-              <>
-                <Link href="/mypage">
-                  <button className="rounded-full border border-gray-200 px-3 py-2 text-sm font-medium text-gray-700 shadow-sm transition-all hover:bg-gray-50 hover:shadow-md">
-                    <span className="sm:hidden">MY</span>
-                    <span className="hidden sm:inline">마이페이지</span>
-                  </button>
-                </Link>
-                <button
-                  onClick={signOut}
-                  className="rounded-full bg-emerald-500 px-4 py-2 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-600 hover:shadow-md">
-                  로그아웃
-                </button>
-              </>
-            )}
-
-          {isAdmin && (
-            <>
-              <Link href="/admin">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="border-gray-300 font-medium text-gray-700 hover:bg-gray-50">
-                  관리자
-                </Button>
-              </Link>
-              <Button
-                onClick={handleRefreshRSS}
-                variant="outline"
-                size="sm"
-                className="hidden items-center space-x-2 border-purple-200 transition-all duration-200 hover:border-purple-300 hover:bg-purple-50 sm:flex dark:border-purple-800 dark:hover:border-purple-700 dark:hover:bg-purple-950">
-                <RefreshCw className="h-4 w-4" />
-                <span>새로고침</span>
-              </Button>
-
-              {handleRefreshITNews && (
-                <Button
-                  onClick={handleRefreshITNews}
-                  variant="outline"
-                  size="sm"
-                  className="hidden items-center space-x-2 border-green-200 transition-all duration-200 hover:border-green-300 hover:bg-green-50 sm:flex dark:border-green-800 dark:hover:border-green-700 dark:hover:bg-green-950">
-                  <Newspaper className="h-4 w-4" />
-                  <span>IT뉴스</span>
-                </Button>
-              )}
-
-              {handleExtractThumbnails && (
-                <Button
-                  onClick={handleExtractThumbnails}
-                  variant="outline"
-                  size="sm"
-                  className="hidden items-center space-x-2 border-orange-200 transition-all duration-200 hover:border-orange-300 hover:bg-orange-50 sm:flex dark:border-orange-800 dark:hover:border-orange-700 dark:hover:bg-orange-950">
-                  <ImageIcon className="h-4 w-4" />
-                  <span>썸네일</span>
-                </Button>
-              )}
-            </>
+    <HeaderShell>
+      {isAdmin && (
+        <>
+          <Link href="/admin" className={adminBtn}>
+            관리자
+          </Link>
+          <button type="button" onClick={handleRefreshRSS} className={adminBtn}>
+            <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+            새로고침
+          </button>
+          {handleRefreshITNews && (
+            <button type="button" onClick={handleRefreshITNews} className={adminBtn}>
+              <Newspaper className="h-3.5 w-3.5" aria-hidden="true" />
+              IT뉴스
+            </button>
           )}
-          </div>
-        </div>
-      </div>
-    </nav>
+          {handleExtractThumbnails && (
+            <button type="button" onClick={handleExtractThumbnails} className={adminBtn}>
+              <ImageIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              썸네일
+            </button>
+          )}
+        </>
+      )}
+
+      {loading ? null : !isAuthenticated ? (
+        <Link href="/auth/login" className={primaryBtn}>
+          로그인
+        </Link>
+      ) : (
+        <>
+          <Link href="/mypage" className={secondaryBtn}>
+            <span className="sm:hidden">MY</span>
+            <span className="hidden sm:inline">마이페이지</span>
+          </Link>
+          <button type="button" onClick={signOut} className={secondaryBtn}>
+            로그아웃
+          </button>
+        </>
+      )}
+    </HeaderShell>
   );
 }
 
 // Wrapper component with Suspense boundary
 export function Header(props: HeaderProps) {
   return (
-    <Suspense fallback={<HeaderFallback />}>
+    <Suspense fallback={<HeaderShell />}>
       <HeaderContent {...props} />
     </Suspense>
-  );
-}
-
-// Fallback component while loading - no auth state, just shows the logo
-function HeaderFallback() {
-  return (
-    <nav className="sticky top-0 z-50 border-b border-gray-100 bg-white/80 backdrop-blur-md transition-all duration-300">
-      <div className="container mx-auto px-3 py-3 sm:px-6 sm:py-4">
-        <div className="flex items-center justify-between gap-3 sm:gap-4">
-          <div className="flex items-center gap-2">
-            <Link href="/" className="text-lg font-bold transition-colors hover:text-emerald-500 sm:text-xl">
-              한눈IT
-            </Link>
-          </div>
-          <div className="flex items-center gap-2 sm:gap-3" />
-        </div>
-      </div>
-    </nav>
   );
 }

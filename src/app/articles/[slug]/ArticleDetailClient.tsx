@@ -6,7 +6,6 @@ import { ExternalLink, Eye, Cpu, Sparkles } from 'lucide-react';
 import CommentSection from '@/components/comments/CommentSection';
 import { Article } from '@/types/articles';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { ArticleSkeleton } from '@/components/skeleton/ArticleSkeleton';
 import LikeButton from '@/components/articles/LikeButton';
 import ShareButton from '@/components/articles/ShareButton';
@@ -20,8 +19,8 @@ import ScrollNavigation from '@/components/ui/ScrollNavigation';
 import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
-import { getContentPreview } from '@/utils/contentPreview';
-import { hasOriginalSummary } from '@/utils/articleQuality';
+import { extractLeadText, getContentPreview } from '@/utils/contentPreview';
+import { hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/articleQuality';
 
 interface ArticleDetailClientProps {
   articleId: string;
@@ -82,13 +81,13 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     onSuccess: (data) => {
       if (data.regenerated) {
         toast({
-          title: '✅ 요약이 생성되었습니다!',
+          title: '요약을 만들었어요',
           description: data.summary.substring(0, 100) + '...',
           variant: 'default',
         });
       } else {
         toast({
-          title: 'ℹ️ 요약이 이미 존재합니다',
+          title: '이미 요약이 있어요',
           variant: 'default',
         });
       }
@@ -96,7 +95,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
     },
     onError: (error) => {
       toast({
-        title: '요약 생성 실패',
+        title: '요약을 만들지 못했어요',
         description: error.message,
         variant: 'error',
       });
@@ -272,16 +271,20 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
           handleExtractThumbnails={handleExtractThumbnails}
           handleRefreshITNews={handleRefreshITNews}
         />
-        <div className="container mx-auto px-4 py-8">
+        <div className="mx-auto max-w-3xl px-4 py-20">
           <div className="text-center">
-            <h1 className="mb-4 text-2xl font-bold text-gray-900">아티클을 찾을 수 없습니다</h1>
-            <p className="mb-4 text-gray-600">요청하신 아티클이 존재하지 않거나 삭제되었습니다.</p>
+            <h1 className="mb-2 text-[22px] font-bold text-gray-900">글을 찾을 수 없어요</h1>
+            <p className="mb-6 text-[15px] text-gray-600">삭제됐거나 주소가 바뀌었을 수 있어요.</p>
             <BackButton />
           </div>
         </div>
       </div>
     );
   }
+
+  const pubDateText = article.pub_date
+    ? new Date(article.pub_date).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+    : '날짜 정보 없음';
 
   return (
     <div className="min-h-screen bg-white">
@@ -290,10 +293,11 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
         handleExtractThumbnails={handleExtractThumbnails}
         handleRefreshITNews={handleRefreshITNews}
       />
-      <div className="container mx-auto px-4 py-8 pb-24 lg:pb-8">
-        <div className="relative mx-auto max-w-4xl">
-          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 transform lg:bottom-auto lg:left-6 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0">
-            <div className="flex items-center gap-2 rounded-2xl border border-gray-200/50 bg-white/90 p-2 shadow-md backdrop-blur-sm transition-all duration-300 hover:bg-white hover:shadow-lg lg:flex-col">
+      <div className="mx-auto max-w-3xl px-4 pb-28 pt-6 sm:px-6 sm:pt-10 lg:pb-16">
+        <div className="relative">
+          {/* 좋아요·공유: 모바일은 화면 아래 떠 있는 막대, 데스크톱은 왼쪽 세로 막대 */}
+          <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 lg:bottom-auto lg:left-6 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0">
+            <div className="flex items-center gap-1 rounded-2xl border border-gray-200 bg-white/95 p-1.5 shadow-[0_8px_24px_rgba(2,32,71,0.12)] backdrop-blur-sm lg:flex-col">
               <LikeButton
                 articleId={articleId}
                 articleType={articleType}
@@ -307,18 +311,12 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
           </div>
 
           <div className="mb-8">
-            <div className="mb-4 flex items-center gap-2">
-              <BackButton variant="outline" size="sm" />
+            <div className="mb-6 flex flex-wrap items-center gap-2">
+              <BackButton variant="secondary" size="sm" />
 
               {isAdmin && (
                 <>
-                  <Button
-                    onClick={handleBackfill}
-                    disabled={backfillMutation.isPending}
-                    variant="outline"
-                    size="sm"
-                    className="ml-4 text-xs"
-                  >
+                  <Button onClick={handleBackfill} disabled={backfillMutation.isPending} variant="outline" size="sm">
                     {backfillMutation.isPending ? '업데이트 중' : '기존 본문 채우기'}
                   </Button>
                   <Button
@@ -326,102 +324,84 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     disabled={generateSummaryMutation.isPending}
                     variant="outline"
                     size="sm"
-                    className="ml-2 text-xs"
                   >
-                    <Cpu size={14} className="mr-1" />
+                    <Cpu size={14} />
                     {generateSummaryMutation.isPending ? '요약 생성 중...' : 'AI 요약 생성'}
                   </Button>
                 </>
               )}
+
+              <Button variant="secondary" size="sm" asChild className="ml-auto">
+                <a href={article.link} target="_blank" rel="noopener noreferrer">
+                  원문 전체 보기
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </Button>
             </div>
 
-            <div className="mb-2 flex items-center gap-2">
-              <span className="text-sm text-gray-500">{article.source_name}</span>
-              <span className="text-sm text-gray-500">•</span>
-              <span className="text-sm text-gray-500">
-                {article && article.pub_date
-                  ? new Date(article.pub_date).toLocaleDateString('ko-KR', {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })
-                  : '날짜 정보 없음'}
-              </span>
+            <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-gray-500">
+              <span className="font-semibold text-gray-700">{article.source_name}</span>
+              <span>{pubDateText}</span>
               {typeof article.view_count === 'number' && (
-                <>
-                  <span className="text-sm text-gray-500">•</span>
-                  <div className="flex items-center gap-1 text-sm text-gray-500">
-                    <Eye size={14} />
-                    <span>{article.view_count.toLocaleString()}회</span>
-                  </div>
-                </>
+                <span className="flex items-center gap-1 tabular-nums">
+                  <Eye size={14} aria-hidden="true" />
+                  조회 {article.view_count.toLocaleString()}
+                </span>
               )}
             </div>
 
-            <h1 className="mb-4 text-3xl font-bold text-gray-900">{article.title}</h1>
-
-            <div className="mb-6 rounded-lg border bg-gray-50 p-4">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="mb-1 text-sm text-gray-600">원문 출처</p>
-                  <p className="font-medium text-gray-900">{article.source_name}</p>
-                </div>
-                <a
-                  href={article.link}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center gap-2 rounded bg-blue-500 px-4 py-2 text-sm text-white transition-colors hover:bg-blue-600"
-                >
-                  <ExternalLink size={12} />
-                  원문 보기
-                </a>
-              </div>
-            </div>
+            <h1 className="text-[28px] font-bold leading-[1.3] tracking-tight text-gray-900 sm:text-[34px]">
+              {article.title}
+            </h1>
           </div>
 
-          <div className="prose prose-lg prose-gray dark:prose-invert max-w-none">
+          <div>
             {showAiSummary ? (
               // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 원문 링크 + 광고.
               // 광고가 붙는 화면에는 원문 본문을 옮겨 싣지 않는다(요약과 같은 내용이 남의 글로 한 번 더 나오면
               // 애드센스가 복제·저가치 콘텐츠로 본다).
               <>
-                {/* AI 요약 섹션 */}
-                <div className="mb-8">
-                  <div className="rounded-xl bg-gradient-to-r from-blue-400 via-cyan-400 to-blue-500 p-[1px]">
-                    <div className="rounded-xl bg-white p-6">
-                      <div className="mb-4 flex items-center gap-2">
-                        <div className="flex h-6 w-6 items-center justify-center rounded-full bg-gradient-to-br from-blue-400 via-cyan-400 to-blue-500">
-                          <Sparkles className="h-3.5 w-3.5 text-white" />
-                        </div>
-                        <h2 className="text-sm font-semibold text-gray-900">한눈 해설</h2>
-                      </div>
-
-                      <ArticleInsightPanel insight={article.insight} content={article.content} />
-
-                      <ul className="list-disc space-y-2 pl-5">
-                        {(article.summary as string)
-                          .split(/\.\s+/) // 마침표 + 공백으로 분리 (소숫점 제외)
-                          .filter((sentence: string) => sentence.trim().length > 0)
-                          .map((sentence: string, index: number) => {
-                            const trimmed = sentence.trim();
-                            return (
-                              <li key={index} className="text-sm leading-relaxed text-gray-700">
-                                {trimmed}
-                                {!trimmed.endsWith('.') && '.'}
-                              </li>
-                            );
-                          })}
-                      </ul>
-                      <p className="mt-4 text-xs text-gray-400">
-                        한눈IT가 원문을 AI로 요약·분석한 내용입니다. 정확한 내용은 원문에서 확인해 주세요.
-                      </p>
-                    </div>
+                <section
+                  className="mb-8 rounded-3xl bg-gray-50 px-5 py-5 sm:px-7 sm:py-6"
+                  aria-labelledby="ai-summary-title"
+                >
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50">
+                      <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                    </span>
+                    <h2 id="ai-summary-title" className="text-[17px] font-bold text-gray-900">
+                      한눈 해설
+                    </h2>
                   </div>
-                </div>
 
-                <Separator className="mb-8" />
+                  <ArticleInsightPanel insight={article.insight} content={article.content} />
 
-                <OriginalLinkButton href={article.link} />
+                  <ul className="space-y-1.5">
+                    {(article.summary as string)
+                      .split(/\.\s+/) // 마침표 + 공백으로 분리 (소숫점 제외)
+                      .filter((sentence: string) => sentence.trim().length > 0)
+                      .map((sentence: string, index: number) => {
+                        const trimmed = sentence.trim();
+                        return (
+                          <li key={index} className="flex gap-2.5 text-[15px] leading-[1.65] text-gray-800">
+                            <span
+                              className="mt-[0.65em] h-1 w-1 shrink-0 rounded-full bg-brand-600"
+                              aria-hidden="true"
+                            />
+                            <span>
+                              {trimmed}
+                              {!trimmed.endsWith('.') && '.'}
+                            </span>
+                          </li>
+                        );
+                      })}
+                  </ul>
+                  <p className="mt-4 text-[12px] text-gray-400">
+                    한눈IT가 원문을 AI로 요약·분석했어요. 정확한 내용은 원문에서 확인해 주세요.
+                  </p>
+                </section>
+
+                {article.content && <LeadPreview html={article.content} sourceName={article.source_name} />}
 
                 <InArticleAd />
               </>
@@ -429,34 +409,39 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               // 자체 요약이 없는 기사: 다른 사이트의 글을 통째로 옮겨 싣지 않고 일부만 보여준 뒤 원문으로 안내한다.
               // 이 화면에는 광고를 넣지 않는다(애드센스 "가치가 낮은 콘텐츠" 정책). 페이지는 noindex 처리된다.
               <>
+                <AiSummaryNotice
+                  reason={
+                    article.source_name && SECONDHAND_SUMMARY_SOURCE_NAMES.includes(article.source_name)
+                      ? 'already-summarized'
+                      : 'unavailable'
+                  }
+                />
                 {article.content ? (
-                  <ContentPreview html={article.content} />
+                  <ContentPreview html={article.content} sourceName={article.source_name} />
                 ) : (
-                  article.description && <p className="mb-8 leading-relaxed text-gray-800">{article.description}</p>
+                  article.description && (
+                    <p className="mb-8 text-[17px] leading-[1.7] text-gray-800">{article.description}</p>
+                  )
                 )}
-
-                <Separator className="mb-8" />
-
-                <OriginalLinkButton href={article.link} />
               </>
             )}
           </div>
 
+          <Separator className="my-10 bg-gray-200" />
+
           <CommentSection articleId={articleId} />
 
-          <div className="mt-8 border-t border-gray-200 pt-6">
-            <div className="flex items-center justify-between">
-              <BackButton variant="ghost" className="text-gray-600 hover:text-gray-800" />
-              <a
-                href={article.link}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-center gap-2 text-blue-600 hover:text-blue-800"
-              >
-                원문에서 계속 읽기
-                <ExternalLink size={16} />
-              </a>
-            </div>
+          <div className="mt-10 flex items-center justify-between border-t border-gray-200 pt-6">
+            <BackButton variant="ghost" />
+            <a
+              href={article.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-[15px] font-semibold text-brand-600 hover:bg-brand-50"
+            >
+              원문에서 계속 읽기
+              <ExternalLink size={16} aria-hidden="true" />
+            </a>
           </div>
         </div>
       </div>
@@ -466,38 +451,81 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
   );
 }
 
+/** AI 요약이 없는 글에도 요약 자리를 남겨 두고, 왜 없는지 한 줄로 알려 준다. */
+function AiSummaryNotice({ reason }: { reason: 'already-summarized' | 'unavailable' }) {
+  return (
+    <section className="mb-6 rounded-3xl bg-gray-50 px-6 py-5 sm:px-8" aria-labelledby="ai-summary-title">
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200/70">
+          <Sparkles className="h-4 w-4 text-gray-400" aria-hidden="true" />
+        </span>
+        <h2 id="ai-summary-title" className="text-[17px] font-bold text-gray-900">
+          AI 요약
+        </h2>
+      </div>
+      <p className="mt-2 text-[15px] leading-relaxed text-gray-500">
+        {reason === 'already-summarized'
+          ? '이미 요약된 글이라 AI 요약은 제공하지 않아요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'
+          : '이 글은 아직 AI 요약이 없어요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'}
+      </p>
+    </section>
+  );
+}
+
+/**
+ * AI 요약이 있는(광고가 붙는) 글의 원문 맛보기. 원문 문장이 페이지의 대부분이 되지 않도록 300자 안팎만 보여 준다.
+ */
+function LeadPreview({ html, sourceName }: { html: string; sourceName?: string | null }) {
+  const lead = extractLeadText(html, 300);
+  if (!lead) return null;
+
+  return (
+    <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200" aria-labelledby="lead-preview-title">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3">
+        <h2 id="lead-preview-title" className="text-[14px] font-bold text-gray-700">
+          본문 미리보기
+        </h2>
+        {sourceName && <span className="truncate text-[13px] text-gray-500">출처 {sourceName}</span>}
+      </div>
+      <p className="px-5 py-4 text-[15px] leading-[1.7] text-gray-600 sm:px-6">{lead}</p>
+      <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
+        첫 부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
+      </p>
+    </section>
+  );
+}
+
 /** 본문 앞부분(약 1200자)만 미리 보여준다. 원문 전체를 옮겨 싣지 않기 위해서다. 본문은 서버에서 정제된 HTML이다. */
-function ContentPreview({ html }: { html?: string | null }) {
+function ContentPreview({ html, sourceName }: { html?: string | null; sourceName?: string | null }) {
   if (!html) return null;
   const cutAt = html.lastIndexOf('<', 1200);
   const previewContent = cutAt > 0 ? html.substring(0, cutAt) : html.substring(0, 1200);
 
+  // 원문에서 가져온 부분이라는 게 한눈에 보이도록 테두리 상자 안에 담고, 아래는 흐리게 잘라 '이어지는 글'임을 보여 준다.
   return (
-    <div className="mb-8">
-      <h3 className="mb-4 text-base font-semibold text-gray-900">본문 미리보기</h3>
-      <div
-        className="article-preview prose prose-sm max-w-none leading-relaxed [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-96 [&_img]:rounded-lg [&_img]:object-contain"
-        style={{
-          display: '-webkit-box',
-          WebkitLineClamp: 8,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-        }}
-        dangerouslySetInnerHTML={{ __html: previewContent }}
-      />
-    </div>
-  );
-}
-
-function OriginalLinkButton({ href }: { href: string }) {
-  return (
-    <div className="mb-8 flex justify-center">
-      <Button size="lg" asChild>
-        <a href={href} target="_blank" rel="noopener noreferrer">
-          <ExternalLink className="mr-2 h-4 w-4" />
-          원문 전체 보기
-        </a>
-      </Button>
-    </div>
+    <section
+      className="mb-8 overflow-hidden rounded-2xl border border-gray-200"
+      aria-labelledby="content-preview-title"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3">
+        <h2 id="content-preview-title" className="text-[14px] font-bold text-gray-700">
+          본문 미리보기
+        </h2>
+        {sourceName && <span className="truncate text-[13px] text-gray-500">출처 {sourceName}</span>}
+      </div>
+      <div className="relative">
+        <div
+          className="article-preview max-h-[26rem] overflow-hidden px-5 py-5 text-[16px] leading-[1.75] text-gray-700 sm:px-6 [&_h1]:mb-3 [&_h1]:text-[18px] [&_h1]:font-bold [&_h2]:mb-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:font-semibold [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-72 [&_img]:rounded-lg [&_img]:object-contain [&_p]:mb-3"
+          dangerouslySetInnerHTML={{ __html: previewContent }}
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/90 to-transparent"
+          aria-hidden="true"
+        />
+      </div>
+      <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
+        앞부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
+      </p>
+    </section>
   );
 }

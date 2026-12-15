@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { extractFirstImage, extractTextPreview, getContentPreview } from '@/utils/contentPreview';
+import { extractFirstImage, extractLeadText, extractTextPreview, getContentPreview } from '@/utils/contentPreview';
 
 describe('extractFirstImage', () => {
   it('returns null for empty string', () => {
@@ -72,5 +72,19 @@ describe('getContentPreview', () => {
     const result = getContentPreview(html);
     expect(result.image).toBeNull();
     expect(result.text).toBe('Just text');
+  });
+});
+
+describe('extractLeadText', () => {
+  it('문장 단위로 자르고 300자를 넘지 않는다', () => {
+    const sentence = '이 문장은 테스트를 위한 문장이에요. ';
+    const html = `<p>${sentence.repeat(30)}</p>`;
+    const lead = extractLeadText(html, 300);
+    expect(lead.length).toBeLessThanOrEqual(302);
+    expect(lead.endsWith('요. …')).toBe(true);
+  });
+
+  it('짧은 본문은 그대로 돌려준다', () => {
+    expect(extractLeadText('<p>짧은 글이에요.</p>', 300)).toBe('짧은 글이에요.');
   });
 });
