@@ -360,8 +360,11 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               // 광고가 붙는 화면에는 원문 본문을 옮겨 싣지 않는다(요약과 같은 내용이 남의 글로 한 번 더 나오면
               // 애드센스가 복제·저가치 콘텐츠로 본다).
               <>
-                <section className="mb-8 rounded-3xl bg-gray-50 p-6 sm:p-8" aria-labelledby="ai-summary-title">
-                  <div className="mb-4 flex items-center gap-2">
+                <section
+                  className="mb-8 rounded-3xl bg-gray-50 px-5 py-5 sm:px-7 sm:py-6"
+                  aria-labelledby="ai-summary-title"
+                >
+                  <div className="mb-3 flex items-center gap-2">
                     <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-50">
                       <Sparkles className="h-4 w-4 text-brand-600" aria-hidden="true" />
                     </span>
@@ -370,16 +373,16 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     </h2>
                   </div>
 
-                  <ul className="space-y-3">
+                  <ul className="space-y-1.5">
                     {(article.summary as string)
                       .split(/\.\s+/) // 마침표 + 공백으로 분리 (소숫점 제외)
                       .filter((sentence: string) => sentence.trim().length > 0)
                       .map((sentence: string, index: number) => {
                         const trimmed = sentence.trim();
                         return (
-                          <li key={index} className="flex gap-3 text-[17px] leading-[1.7] text-gray-800">
+                          <li key={index} className="flex gap-2.5 text-[15px] leading-[1.65] text-gray-800">
                             <span
-                              className="mt-[0.7em] h-1.5 w-1.5 shrink-0 rounded-full bg-brand-600"
+                              className="mt-[0.65em] h-1 w-1 shrink-0 rounded-full bg-brand-600"
                               aria-hidden="true"
                             />
                             <span>
@@ -390,7 +393,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                         );
                       })}
                   </ul>
-                  <p className="mt-5 text-[13px] text-gray-500">
+                  <p className="mt-4 text-[12px] text-gray-400">
                     한눈IT가 원문을 AI로 요약했어요. 정확한 내용은 원문에서 확인해 주세요.
                   </p>
                 </section>
