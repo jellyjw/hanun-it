@@ -35,11 +35,11 @@ describe('posts helpers', () => {
 
   it('knows board categories', () => {
     expect(isPostCategory('notice')).toBe(true);
-    expect(isPostCategory('free')).toBe(true);
+    expect(isPostCategory('note')).toBe(true);
     expect(isPostCategory('changelog')).toBe(true);
     expect(isPostCategory('etc')).toBe(false);
     expect(categoryLabel('notice')).toBe('공지사항');
-    expect(categoryLabel('free')).toBe('자유게시판');
+    expect(categoryLabel('note')).toBe('한눈 노트');
     expect(categoryLabel('changelog')).toBe('업데이트 로그');
   });
 

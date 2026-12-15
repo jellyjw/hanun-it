@@ -1,7 +1,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
 /**
- * 한눈IT 게시판: 운영자가 직접 쓰는 공지사항·자유게시판·업데이트 로그(마크다운).
+ * 한눈IT 게시판: 운영자가 직접 쓰는 공지사항·한눈 노트·업데이트 로그(마크다운).
  * 한눈IT가 직접 쓴 글이라 애드센스가 말하는 자체 콘텐츠다. 다만 너무 짧은 글은
  * "가치 낮은 콘텐츠"로 보일 수 있어서 색인·광고에 글자 수 기준을 둔다.
  * 테이블: supabase/migrations/20261215_posts.sql
@@ -15,19 +15,19 @@ export type PostStatus = 'draft' | 'published';
 /** 게시판 분류. 순서대로 탭에 나온다. */
 export const POST_CATEGORIES = [
   { value: 'notice', label: '공지사항' },
-  { value: 'free', label: '자유게시판' },
+  { value: 'note', label: '한눈 노트' },
   { value: 'changelog', label: '업데이트 로그' },
 ] as const;
 
 export type PostCategory = (typeof POST_CATEGORIES)[number]['value'];
-export const DEFAULT_CATEGORY: PostCategory = 'free';
+export const DEFAULT_CATEGORY: PostCategory = 'note';
 
 export function isPostCategory(value: unknown): value is PostCategory {
   return POST_CATEGORIES.some((c) => c.value === value);
 }
 
 export function categoryLabel(value: string | null | undefined): string {
-  return POST_CATEGORIES.find((c) => c.value === value)?.label ?? '자유게시판';
+  return POST_CATEGORIES.find((c) => c.value === value)?.label ?? '한눈 노트';
 }
 
 export interface Post {

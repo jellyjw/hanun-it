@@ -8,7 +8,7 @@ import { getPublishedPosts, isIndexablePost } from '@/lib/posts';
 export const revalidate = 3600;
 
 const PAGE_URL = 'https://hanun-it.com/board';
-const DESCRIPTION = '한눈IT의 공지사항, 자유게시판, 업데이트 로그를 모아 두는 곳이에요.';
+const DESCRIPTION = '한눈IT의 공지사항, 한눈 노트, 업데이트 로그를 모아 두는 곳이에요.';
 const PINNED_NOTICES = 3;
 
 export async function generateMetadata(): Promise<Metadata> {

@@ -3,14 +3,14 @@ import { categoryLabel, formatPostDate, POST_CATEGORIES, type Post, type PostCat
 
 const CATEGORY_STYLE: Record<PostCategory, string> = {
   notice: 'bg-blue-50 text-blue-600',
-  free: 'bg-gray-100 text-gray-600',
+  note: 'bg-gray-100 text-gray-600',
   changelog: 'bg-emerald-50 text-emerald-700',
 };
 
 export function CategoryBadge({ category }: { category: PostCategory }) {
   return (
     <span
-      className={`inline-block shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${CATEGORY_STYLE[category] ?? CATEGORY_STYLE.free}`}
+      className={`inline-block shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${CATEGORY_STYLE[category] ?? CATEGORY_STYLE.note}`}
     >
       {categoryLabel(category)}
     </span>

@@ -1,11 +1,11 @@
--- 한눈IT 게시판: 운영자가 직접 쓰는 공지사항·자유게시판·업데이트 로그(마크다운). 회원 글쓰기는 아직 없다.
+-- 한눈IT 게시판: 운영자가 직접 쓰는 공지사항·한눈 노트·업데이트 로그(마크다운). 회원 글쓰기는 아직 없다.
 CREATE TABLE IF NOT EXISTS posts (
   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   slug text NOT NULL UNIQUE,
   title text NOT NULL DEFAULT '',
   summary text NOT NULL DEFAULT '',
   content text NOT NULL DEFAULT '',
-  category text NOT NULL DEFAULT 'free' CHECK (category IN ('notice', 'free', 'changelog')),
+  category text NOT NULL DEFAULT 'note' CHECK (category IN ('notice', 'note', 'changelog')),
   cover_image text,
   tags text[] NOT NULL DEFAULT '{}',
   series text,
@@ -17,8 +17,8 @@ CREATE TABLE IF NOT EXISTS posts (
 );
 
 -- 이 파일의 예전 버전(분류 없음)을 이미 실행했다면 분류 열만 더한다.
-ALTER TABLE posts ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'free'
-  CHECK (category IN ('notice', 'free', 'changelog'));
+ALTER TABLE posts ADD COLUMN IF NOT EXISTS category text NOT NULL DEFAULT 'note'
+  CHECK (category IN ('notice', 'note', 'changelog'));
 
 CREATE INDEX IF NOT EXISTS posts_category_idx ON posts (category, status, published_at DESC);
 CREATE INDEX IF NOT EXISTS posts_published_idx ON posts (status, published_at DESC);
