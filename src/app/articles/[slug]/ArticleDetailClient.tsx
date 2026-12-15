@@ -19,7 +19,7 @@ import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
 import { getContentPreview } from '@/utils/contentPreview';
-import { hasOriginalSummary } from '@/utils/articleQuality';
+import { hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/articleQuality';
 
 interface ArticleDetailClientProps {
   articleId: string;
@@ -401,6 +401,13 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               // 자체 요약이 없는 기사: 다른 사이트의 글을 통째로 옮겨 싣지 않고 일부만 보여준 뒤 원문으로 안내한다.
               // 이 화면에는 광고를 넣지 않는다(애드센스 "가치가 낮은 콘텐츠" 정책). 페이지는 noindex 처리된다.
               <>
+                <AiSummaryNotice
+                  reason={
+                    article.source_name && SECONDHAND_SUMMARY_SOURCE_NAMES.includes(article.source_name)
+                      ? 'already-summarized'
+                      : 'unavailable'
+                  }
+                />
                 {article.content ? (
                   <ContentPreview html={article.content} sourceName={article.source_name} />
                 ) : (
@@ -433,6 +440,27 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
 
       <ScrollNavigation />
     </div>
+  );
+}
+
+/** AI 요약이 없는 글에도 요약 자리를 남겨 두고, 왜 없는지 한 줄로 알려 준다. */
+function AiSummaryNotice({ reason }: { reason: 'already-summarized' | 'unavailable' }) {
+  return (
+    <section className="mb-6 rounded-3xl bg-gray-50 px-6 py-5 sm:px-8" aria-labelledby="ai-summary-title">
+      <div className="flex items-center gap-2">
+        <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gray-200/70">
+          <Sparkles className="h-4 w-4 text-gray-400" aria-hidden="true" />
+        </span>
+        <h2 id="ai-summary-title" className="text-[17px] font-bold text-gray-900">
+          AI 요약
+        </h2>
+      </div>
+      <p className="mt-2 text-[15px] leading-relaxed text-gray-500">
+        {reason === 'already-summarized'
+          ? '이미 요약된 글이라 AI 요약은 제공하지 않아요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'
+          : '이 글은 아직 AI 요약이 없어요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'}
+      </p>
+    </section>
   );
 }
 
