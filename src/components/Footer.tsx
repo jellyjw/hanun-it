@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { Logo } from '@/components/brand/Logo';
 
 const FOOTER_LINKS = [
+  { href: '/board', label: '게시판' },
   { href: '/about', label: '소개' },
   { href: '/contact', label: '문의하기' },
   { href: '/terms', label: '이용약관' },

@@ -2,12 +2,13 @@
 
 import { RefreshCw, ImageIcon, Newspaper } from 'lucide-react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
 import { Suspense, type ReactNode } from 'react';
 import { Logo } from '@/components/brand/Logo';
 
 interface HeaderProps {
-  handleRefreshRSS: () => Promise<void>;
+  handleRefreshRSS?: () => Promise<void>;
   handleExtractThumbnails?: () => Promise<void>;
   handleRefreshITNews?: () => Promise<void>;
 }
@@ -22,8 +23,42 @@ const adminBtn =
 
 const NAV = [
   { href: '/articles', label: '아티클' },
+  { href: '/board/category/notice', label: '공지' },
+  { href: '/board', label: '게시판' },
   { href: '/about', label: '소개' },
 ];
+
+/** 지금 주소에 맞는 메뉴 하나만 켠다. 공지 글 목록은 '공지', 그 밖의 게시판 주소는 '게시판'. */
+function activeHref(pathname: string): string | null {
+  if (pathname.startsWith('/board/category/notice')) return '/board/category/notice';
+  if (pathname.startsWith('/board')) return '/board';
+  const hit = NAV.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  return hit?.href ?? null;
+}
+
+const navLink = (active: boolean) =>
+  `shrink-0 rounded-lg px-3 py-2 text-[15px] font-semibold transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900 ${
+    active ? 'text-gray-900' : 'text-gray-600'
+  }`;
+
+function NavLinks() {
+  const pathname = usePathname() ?? '';
+  const current = activeHref(pathname);
+  return (
+    <>
+      {NAV.map((item) => (
+        <Link
+          key={item.href}
+          href={item.href}
+          aria-current={current === item.href ? 'page' : undefined}
+          className={navLink(current === item.href)}
+        >
+          {item.label}
+        </Link>
+      ))}
+    </>
+  );
+}
 
 function HeaderShell({ children }: { children?: ReactNode }) {
   return (
@@ -37,18 +72,17 @@ function HeaderShell({ children }: { children?: ReactNode }) {
           <Logo />
         </Link>
         <nav aria-label="주요 메뉴" className="hidden items-center gap-1 md:flex">
-          {NAV.map((item) => (
-            <Link
-              key={item.href}
-              href={item.href}
-              className="rounded-lg px-3 py-2 text-[15px] font-semibold text-gray-600 transition-colors duration-200 hover:bg-gray-100 hover:text-gray-900"
-            >
-              {item.label}
-            </Link>
-          ))}
+          <NavLinks />
         </nav>
         <div className="ml-auto flex items-center gap-2">{children}</div>
       </div>
+      {/* 모바일에서는 메뉴를 로고 줄 아래 한 줄로 둔다. */}
+      <nav
+        aria-label="주요 메뉴"
+        className="-mt-1 flex items-center gap-1 overflow-x-auto px-2 pb-1.5 [scrollbar-width:none] md:hidden"
+      >
+        <NavLinks />
+      </nav>
     </header>
   );
 }
