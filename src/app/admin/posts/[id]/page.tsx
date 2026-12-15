@@ -38,7 +38,7 @@ interface Draft {
 
 function toDraft(post: Post): Draft {
   return {
-    category: post.category ?? 'thoughts',
+    category: post.category ?? 'free',
     title: post.title,
     slug: post.slug,
     summary: post.summary,

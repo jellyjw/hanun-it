@@ -62,7 +62,7 @@ export default function AdminPostsPage() {
         <div>
           <h1 className="text-2xl font-bold">게시판 글</h1>
           <p className="text-muted-foreground mt-1 text-sm">
-            공지사항·에디터 생각·업데이트 로그를 쓰면 /board에 공개됩니다. 공백 빼고 {MIN_INDEXABLE_TEXT_LENGTH}자
+            공지사항·자유게시판·업데이트 로그를 쓰면 /board에 공개됩니다. 공백 빼고 {MIN_INDEXABLE_TEXT_LENGTH}자
             이상이면 검색에 노출되고, {MIN_AD_TEXT_LENGTH}자 이상이면 광고가 붙어요.
           </p>
         </div>
