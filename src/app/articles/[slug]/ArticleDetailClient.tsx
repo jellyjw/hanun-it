@@ -397,7 +397,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
               // 이 화면에는 광고를 넣지 않는다(애드센스 "가치가 낮은 콘텐츠" 정책). 페이지는 noindex 처리된다.
               <>
                 {article.content ? (
-                  <ContentPreview html={article.content} />
+                  <ContentPreview html={article.content} sourceName={article.source_name} />
                 ) : (
                   article.description && (
                     <p className="mb-8 text-[17px] leading-[1.7] text-gray-800">{article.description}</p>
@@ -434,25 +434,37 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
 }
 
 /** 본문 앞부분(약 1200자)만 미리 보여준다. 원문 전체를 옮겨 싣지 않기 위해서다. 본문은 서버에서 정제된 HTML이다. */
-function ContentPreview({ html }: { html?: string | null }) {
+function ContentPreview({ html, sourceName }: { html?: string | null; sourceName?: string | null }) {
   if (!html) return null;
   const cutAt = html.lastIndexOf('<', 1200);
   const previewContent = cutAt > 0 ? html.substring(0, cutAt) : html.substring(0, 1200);
 
+  // 원문에서 가져온 부분이라는 게 한눈에 보이도록 테두리 상자 안에 담고, 아래는 흐리게 잘라 '이어지는 글'임을 보여 준다.
   return (
-    <div className="mb-8">
-      <h2 className="mb-4 text-[17px] font-bold text-gray-900">본문 미리보기</h2>
-      <div
-        className="article-preview max-w-none text-[16px] leading-[1.7] text-gray-800 [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-96 [&_img]:rounded-lg [&_img]:object-contain"
-        style={{
-          display: '-webkit-box',
-          WebkitLineClamp: 8,
-          WebkitBoxOrient: 'vertical',
-          overflow: 'hidden',
-        }}
-        dangerouslySetInnerHTML={{ __html: previewContent }}
-      />
-    </div>
+    <section
+      className="mb-8 overflow-hidden rounded-2xl border border-gray-200"
+      aria-labelledby="content-preview-title"
+    >
+      <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3">
+        <h2 id="content-preview-title" className="text-[14px] font-bold text-gray-700">
+          본문 미리보기
+        </h2>
+        {sourceName && <span className="truncate text-[13px] text-gray-500">출처 {sourceName}</span>}
+      </div>
+      <div className="relative">
+        <div
+          className="article-preview max-h-[26rem] overflow-hidden px-5 py-5 text-[16px] leading-[1.75] text-gray-700 sm:px-6 [&_h1]:mb-3 [&_h1]:text-[18px] [&_h1]:font-bold [&_h2]:mb-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:font-semibold [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-72 [&_img]:rounded-lg [&_img]:object-contain [&_p]:mb-3"
+          dangerouslySetInnerHTML={{ __html: previewContent }}
+        />
+        <div
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/90 to-transparent"
+          aria-hidden="true"
+        />
+      </div>
+      <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
+        앞부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
+      </p>
+    </section>
   );
 }
 
