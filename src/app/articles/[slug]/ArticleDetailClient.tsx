@@ -329,6 +329,13 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                   </Button>
                 </>
               )}
+
+              <Button variant="secondary" size="sm" asChild className="ml-auto">
+                <a href={article.link} target="_blank" rel="noopener noreferrer">
+                  원문 전체 보기
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              </Button>
             </div>
 
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-gray-500">
@@ -388,8 +395,6 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                   </p>
                 </section>
 
-                <OriginalLinkButton href={article.link} />
-
                 <InArticleAd />
               </>
             ) : (
@@ -403,8 +408,6 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     <p className="mb-8 text-[17px] leading-[1.7] text-gray-800">{article.description}</p>
                   )
                 )}
-
-                <OriginalLinkButton href={article.link} />
               </>
             )}
           </div>
@@ -465,18 +468,5 @@ function ContentPreview({ html, sourceName }: { html?: string | null; sourceName
         앞부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
       </p>
     </section>
-  );
-}
-
-function OriginalLinkButton({ href }: { href: string }) {
-  return (
-    <div className="mb-8">
-      <Button size="lg" asChild className="w-full sm:w-auto">
-        <a href={href} target="_blank" rel="noopener noreferrer">
-          원문 전체 보기
-          <ExternalLink className="h-4 w-4" aria-hidden="true" />
-        </a>
-      </Button>
-    </div>
   );
 }
