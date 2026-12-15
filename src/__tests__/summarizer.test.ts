@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from 'vitest';
 import { parseRateLimitError, SummarizerRateLimitError, type ArticleSummarizer } from '@/lib/summarizer/summarizer';
-import { summarizePendingArticles } from '@/lib/summarizer/pendingSummaries';
+import { fallbackSummary, summarizePendingArticles } from '@/lib/summarizer/pendingSummaries';
 
 // 실제 Vercel 로그에 찍힌 429 메시지 형태
 const PER_MINUTE_429 =
@@ -27,11 +27,15 @@ describe('parseRateLimitError', () => {
 
 function fakeSupabase(rows: { id: string; title: string; content: string; description: string }[]) {
   const updates: { id: string; summary: string }[] = [];
+  const notFilters: unknown[][] = [];
   const query: any = {
     select: () => query,
     eq: () => query,
     or: () => query,
-    not: () => query,
+    not: (...args: unknown[]) => {
+      notFilters.push(args);
+      return query;
+    },
     order: () => query,
     limit: () => Promise.resolve({ data: rows, error: null }),
   };
@@ -46,7 +50,7 @@ function fakeSupabase(rows: { id: string; title: string; content: string; descri
       }),
     }),
   };
-  return { client, updates };
+  return { client, updates, notFilters };
 }
 
 const rows = [
@@ -108,5 +112,34 @@ describe('summarizePendingArticles', () => {
 
     expect(result).toEqual({ summarized: 1, fallback: 0, stoppedBy: 'done' });
     expect(updates).toEqual([{ id: 'a', summary: 'A 요약' }]);
+  });
+
+  it('GeekNews와 수집 중단 출처는 대기열에서 뺀다', async () => {
+    const { client, notFilters } = fakeSupabase([]);
+    await summarizePendingArticles(client, { summarizeArticle: vi.fn() } as unknown as ArticleSummarizer, {
+      intervalMs: 0,
+    });
+    const sourceFilter = notFilters.find(([col]) => col === 'source_name');
+    expect(sourceFilter?.[1]).toBe('in');
+    expect(String(sourceFilter?.[2])).toContain('"GeekNews"');
+  });
+
+  it('발췌가 없는 기사도 본문 앞부분으로 채워 대기열에 남지 않게 한다', async () => {
+    const { client, updates } = fakeSupabase([
+      { id: 'd', title: 'D', content: '<p>본문 <b>앞부분</b></p>', description: '' },
+    ]);
+    const summarize = vi.fn().mockResolvedValueOnce('');
+    await summarizePendingArticles(client, { summarizeArticle: summarize } as unknown as ArticleSummarizer, {
+      intervalMs: 0,
+    });
+    expect(updates).toEqual([{ id: 'd', summary: '본문 앞부분' }]);
+  });
+});
+
+describe('fallbackSummary', () => {
+  it('발췌 → 본문 → 제목 순으로 쓴다', () => {
+    expect(fallbackSummary({ title: 'T', content: '<p>c</p>', description: ' d ' })).toBe('d');
+    expect(fallbackSummary({ title: 'T', content: '<p>c</p>', description: null })).toBe('c');
+    expect(fallbackSummary({ title: 'T', content: '', description: '' })).toBe('T');
   });
 });
