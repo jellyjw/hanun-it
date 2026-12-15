@@ -89,7 +89,7 @@ export default async function AdminDashboard() {
       <section className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-semibold">회원</h2>
-          <Link href="/admin/users" className="text-primary text-sm hover:underline">
+          <Link href="/admin/users" className="text-sm text-primary hover:underline">
             회원 목록 보기
           </Link>
         </div>
@@ -99,10 +99,10 @@ export default async function AdminDashboard() {
               {memberCards.map((card) => (
                 <Card key={card.label}>
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-muted-foreground text-sm font-medium">{card.label}</CardTitle>
+                    <CardTitle className="text-sm font-medium text-muted-foreground">{card.label}</CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <p className="text-2xl font-bold text-purple-600">{card.value.toLocaleString()}명</p>
+                    <p className="text-2xl font-bold text-brand-600">{card.value.toLocaleString()}명</p>
                   </CardContent>
                 </Card>
               ))}
@@ -115,12 +115,12 @@ export default async function AdminDashboard() {
                 <CardContent>
                   <div className="space-y-3">
                     {members.recent.length === 0 && (
-                      <p className="text-muted-foreground text-sm">아직 회원이 없습니다.</p>
+                      <p className="text-sm text-muted-foreground">아직 회원이 없습니다.</p>
                     )}
                     {members.recent.map((m) => (
                       <div key={m.id} className="flex items-center justify-between gap-2 text-sm">
                         <p className="min-w-0 flex-1 truncate font-medium">{m.email}</p>
-                        <span className="text-muted-foreground shrink-0 text-xs">
+                        <span className="shrink-0 text-xs text-muted-foreground">
                           {PROVIDER_LABELS[m.provider] ?? m.provider} &middot;{' '}
                           {new Date(m.createdAt).toLocaleDateString('ko-KR', { timeZone: 'Asia/Seoul' })}
                         </span>
@@ -148,7 +148,7 @@ export default async function AdminDashboard() {
           </>
         ) : (
           <Card>
-            <CardContent className="text-muted-foreground p-6 text-sm">
+            <CardContent className="p-6 text-sm text-muted-foreground">
               회원 통계를 불러오지 못했습니다. 서버 환경 변수 <code>SUPABASE_SERVICE_ROLE_KEY</code>를 확인해 주세요.
             </CardContent>
           </Card>
@@ -160,7 +160,7 @@ export default async function AdminDashboard() {
         {statCards.map((stat) => (
           <Card key={stat.label}>
             <CardHeader className="pb-2">
-              <CardTitle className="text-muted-foreground text-sm font-medium">{stat.label}</CardTitle>
+              <CardTitle className="text-sm font-medium text-muted-foreground">{stat.label}</CardTitle>
             </CardHeader>
             <CardContent>
               <p className={`text-2xl font-bold ${stat.color}`}>{stat.value}</p>
@@ -180,11 +180,11 @@ export default async function AdminDashboard() {
                 <div key={article.id} className="flex items-start justify-between gap-2 text-sm">
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{article.title}</p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-xs text-muted-foreground">
                       {article.source_name} &middot; {new Date(article.pub_date).toLocaleDateString('ko-KR')}
                     </p>
                   </div>
-                  <span className="text-muted-foreground shrink-0 text-xs">
+                  <span className="shrink-0 text-xs text-muted-foreground">
                     {article.view_count?.toLocaleString() ?? 0}회
                   </span>
                 </div>
@@ -201,12 +201,12 @@ export default async function AdminDashboard() {
             <div className="space-y-3">
               {stats.topArticles.map((article, i) => (
                 <div key={article.id} className="flex items-start gap-3 text-sm">
-                  <span className="bg-primary/10 text-primary flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold">
+                  <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs font-bold text-primary">
                     {i + 1}
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="truncate font-medium">{article.title}</p>
-                    <p className="text-muted-foreground text-xs">
+                    <p className="text-xs text-muted-foreground">
                       {article.source_name} &middot; {article.view_count?.toLocaleString() ?? 0}회
                     </p>
                   </div>

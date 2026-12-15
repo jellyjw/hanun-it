@@ -3,11 +3,10 @@
 import { useState, useTransition } from 'react';
 import { useForm } from 'react-hook-form';
 import { useRouter } from 'next/navigation';
-import { Eye, EyeOff, Loader2, Mail, Lock, User, CheckCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { DotsLoader } from '@/components/ui/DotsLoader';
+import { TextField as Field, RevealButton } from '@/components/ui/TextField';
+import SocialLogin from '@/components/auth/SocialLogin';
 import { loginWithCredentials, signupWithCredentials } from '@/app/auth/login/actions';
 import { useToast } from '@/hooks/use-toast';
 
@@ -35,9 +34,9 @@ const calculatePasswordStrength = (password: string) => {
 };
 
 const getPasswordStrengthLabel = (score: number) => {
-  if (score <= 2) return { label: '약함', color: 'bg-red-500' };
-  if (score <= 4) return { label: '보통', color: 'bg-yellow-500' };
-  return { label: '강함', color: 'bg-green-500' };
+  if (score <= 2) return { level: 1, label: '조금 약해요', bar: 'bg-red-500', text: 'text-red-600' };
+  if (score <= 4) return { level: 2, label: '괜찮아요', bar: 'bg-amber-400', text: 'text-amber-600' };
+  return { level: 3, label: '안전해요', bar: 'bg-brand-500', text: 'text-brand-700' };
 };
 
 export default function AuthForm() {
@@ -74,16 +73,15 @@ export default function AuthForm() {
         const result = await loginWithCredentials(data);
         if (result.success) {
           toast({
-            title: '로그인 완료',
-            description: '로그인에 성공했습니다.',
+            title: '로그인했어요',
             variant: 'success',
           });
           router.push('/articles');
         } else {
-          setError(result.error || '로그인에 실패했습니다.');
+          setError(result.error || '이메일이나 비밀번호를 다시 확인해 주세요.');
         }
       } catch {
-        setError('로그인 중 오류가 발생했습니다.');
+        setError('로그인하지 못했어요. 잠시 후 다시 시도해 주세요.');
       }
     });
   };
@@ -96,17 +94,17 @@ export default function AuthForm() {
         if (result.success) {
           setError(null);
           toast({
-            title: '회원가입 완료',
-            description: '회원가입이 완료되었습니다! 이메일을 확인해주세요.',
+            title: '가입 확인 메일을 보냈어요',
+            description: '메일함에서 인증 링크를 눌러 주세요.',
             variant: 'success',
           });
           setIsLogin(true);
           signupForm.reset();
         } else {
-          setError(result.error || '회원가입에 실패했습니다.');
+          setError(result.error || '가입하지 못했어요. 입력한 내용을 확인해 주세요.');
         }
       } catch {
-        setError('회원가입 중 오류가 발생했습니다.');
+        setError('가입하지 못했어요. 잠시 후 다시 시도해 주세요.');
       }
     });
   };
@@ -122,24 +120,24 @@ export default function AuthForm() {
 
   // 이메일 유효성 검사
   const emailValidation = {
-    required: '이메일을 입력해주세요',
+    required: '이메일을 입력해 주세요',
     pattern: {
       value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-      message: '올바른 이메일 형식을 입력해주세요',
+      message: '이메일 형식이 아니에요',
     },
   };
 
   // 비밀번호 유효성 검사
   const passwordValidation = {
-    required: '비밀번호를 입력해주세요',
+    required: '비밀번호를 입력해 주세요',
     minLength: {
       value: 6,
-      message: '비밀번호는 최소 6자 이상이어야 합니다',
+      message: '6자 이상 입력해 주세요',
     },
     validate: {
-      hasLowerCase: (value: string) => /[a-z]/.test(value) || '영문 소문자를 포함해야 합니다',
-      hasUpperCase: (value: string) => /[A-Z]/.test(value) || '영문 대문자를 포함해야 합니다',
-      hasNumber: (value: string) => /\d/.test(value) || '숫자를 포함해야 합니다',
+      hasLowerCase: (value: string) => /[a-z]/.test(value) || '영문 소문자를 넣어 주세요',
+      hasUpperCase: (value: string) => /[A-Z]/.test(value) || '영문 대문자를 넣어 주세요',
+      hasNumber: (value: string) => /\d/.test(value) || '숫자를 넣어 주세요',
     },
   };
 
@@ -148,260 +146,139 @@ export default function AuthForm() {
   const passwordStrength = !isLogin && currentPassword ? calculatePasswordStrength(currentPassword) : 0;
   const strengthInfo = getPasswordStrengthLabel(passwordStrength);
 
+  const loginErrors = loginForm.formState.errors;
+  const signupErrors = signupForm.formState.errors;
+
   return (
-    <Card className="mx-auto w-full max-w-md shadow-lg">
-      <CardHeader className="space-y-1 text-center">
-        <div className="bg-primary/10 mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full">
-          <User className="text-primary h-6 w-6" />
-        </div>
-        <CardTitle className="text-2xl font-bold">{isLogin ? '로그인' : '회원가입'}</CardTitle>
-        <CardDescription>
-          {isLogin ? '계정에 로그인하여 서비스를 이용하세요' : '새 계정을 만들어 서비스를 시작하세요'}
-        </CardDescription>
-      </CardHeader>
-
-      <CardContent>
-        {error && (
-          <div className="bg-destructive/10 border-destructive/20 text-destructive mb-6 flex items-center gap-2 rounded-md border px-4 py-3 text-sm">
-            <div className="bg-destructive h-4 w-4 flex-shrink-0 rounded-full" />
-            {error}
-          </div>
-        )}
-
+    <div className="w-full">
+      <h1 className="text-[26px] font-bold leading-[1.35] tracking-[-0.02em] text-gray-900">
         {isLogin ? (
-          <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="email">이메일</Label>
-              <div className="relative">
-                <Mail className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
-                <Input
-                  id="email"
-                  type="email"
-                  placeholder="이메일을 입력하세요"
-                  className={`pl-10 transition-colors ${
-                    loginForm.formState.errors.email
-                      ? 'border-destructive focus-visible:ring-destructive'
-                      : 'focus-visible:ring-primary'
-                  }`}
-                  {...loginForm.register('email', emailValidation)}
-                />
-                {loginForm.formState.isValid && loginForm.watch('email') && !loginForm.formState.errors.email && (
-                  <CheckCircle className="absolute right-3 top-3 h-4 w-4 text-green-500" />
-                )}
-              </div>
-              {loginForm.formState.errors.email && (
-                <p className="text-destructive text-sm">{loginForm.formState.errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="password">비밀번호</Label>
-              <div className="relative">
-                <Lock className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="비밀번호를 입력하세요"
-                  className={`pl-10 pr-10 transition-colors ${
-                    loginForm.formState.errors.password
-                      ? 'border-destructive focus-visible:ring-destructive'
-                      : 'focus-visible:ring-primary'
-                  }`}
-                  {...loginForm.register('password', {
-                    required: '비밀번호를 입력해주세요',
-                  })}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-1 top-1 h-8 w-8 p-0 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="text-muted-foreground h-4 w-4" />
-                  ) : (
-                    <Eye className="text-muted-foreground h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-              {loginForm.formState.errors.password && (
-                <p className="text-destructive text-sm">{loginForm.formState.errors.password.message}</p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full transition-all duration-200"
-              disabled={isPending || !loginForm.formState.isValid}
-            >
-              {isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  로그인 중...
-                </>
-              ) : (
-                '로그인'
-              )}
-            </Button>
-          </form>
+          '다시 만나서 반가워요'
         ) : (
-          <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-4">
-            <div className="space-y-2">
-              <Label htmlFor="signup-email">이메일</Label>
-              <div className="relative">
-                <Mail className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
-                <Input
-                  id="signup-email"
-                  type="email"
-                  placeholder="이메일을 입력하세요"
-                  className={`pl-10 transition-colors ${
-                    signupForm.formState.errors.email
-                      ? 'border-destructive focus-visible:ring-destructive'
-                      : 'focus-visible:ring-primary'
-                  }`}
-                  {...signupForm.register('email', emailValidation)}
-                />
-                {!signupForm.formState.errors.email && signupForm.watch('email') && (
-                  <CheckCircle className="absolute right-3 top-3 h-4 w-4 text-green-500" />
-                )}
-              </div>
-              {signupForm.formState.errors.email && (
-                <p className="text-destructive text-sm">{signupForm.formState.errors.email.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="signup-password">비밀번호</Label>
-              <div className="relative">
-                <Lock className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
-                <Input
-                  id="signup-password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="비밀번호를 입력하세요"
-                  className={`pl-10 pr-10 transition-colors ${
-                    signupForm.formState.errors.password
-                      ? 'border-destructive focus-visible:ring-destructive'
-                      : 'focus-visible:ring-primary'
-                  }`}
-                  {...signupForm.register('password', passwordValidation)}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-1 top-1 h-8 w-8 p-0 hover:bg-transparent"
-                  onClick={() => setShowPassword(!showPassword)}
-                >
-                  {showPassword ? (
-                    <EyeOff className="text-muted-foreground h-4 w-4" />
-                  ) : (
-                    <Eye className="text-muted-foreground h-4 w-4" />
-                  )}
-                </Button>
-              </div>
-
-              {/* 비밀번호 강도 표시기 */}
-              {currentPassword && (
-                <div className="space-y-2">
-                  <div className="flex items-center justify-between text-xs">
-                    <span className="text-muted-foreground">비밀번호 강도:</span>
-                    <span
-                      className={`font-medium ${
-                        strengthInfo.color === 'bg-red-500'
-                          ? 'text-red-500'
-                          : strengthInfo.color === 'bg-yellow-500'
-                            ? 'text-yellow-500'
-                            : 'text-green-500'
-                      }`}
-                    >
-                      {strengthInfo.label}
-                    </span>
-                  </div>
-                  <div className="h-2 w-full rounded-full bg-gray-200">
-                    <div
-                      className={`h-2 rounded-full transition-all duration-300 ${strengthInfo.color}`}
-                      style={{ width: `${(passwordStrength / 6) * 100}%` }}
-                    />
-                  </div>
-                </div>
-              )}
-
-              {signupForm.formState.errors.password && (
-                <p className="text-destructive text-sm">{signupForm.formState.errors.password.message}</p>
-              )}
-            </div>
-
-            <div className="space-y-2">
-              <Label htmlFor="confirmPassword">비밀번호 확인</Label>
-              <div className="relative">
-                <Lock className="text-muted-foreground absolute left-3 top-3 h-4 w-4" />
-                <Input
-                  id="confirmPassword"
-                  type={showConfirmPassword ? 'text' : 'password'}
-                  placeholder="비밀번호를 다시 입력하세요"
-                  className={`pl-10 pr-10 transition-colors ${
-                    signupForm.formState.errors.confirmPassword
-                      ? 'border-destructive focus-visible:ring-destructive'
-                      : 'focus-visible:ring-primary'
-                  }`}
-                  {...signupForm.register('confirmPassword', {
-                    required: '비밀번호 확인을 입력해주세요',
-                    validate: (value) => value === signupForm.watch('password') || '비밀번호가 일치하지 않습니다',
-                  })}
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  className="absolute right-1 top-1 h-8 w-8 p-0 hover:bg-transparent"
-                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                >
-                  {showConfirmPassword ? (
-                    <EyeOff className="text-muted-foreground h-4 w-4" />
-                  ) : (
-                    <Eye className="text-muted-foreground h-4 w-4" />
-                  )}
-                </Button>
-                {!signupForm.formState.errors.confirmPassword &&
-                  signupForm.watch('confirmPassword') &&
-                  signupForm.watch('confirmPassword') === signupForm.watch('password') && (
-                    <CheckCircle className="absolute right-10 top-3 h-4 w-4 text-green-500" />
-                  )}
-              </div>
-              {signupForm.formState.errors.confirmPassword && (
-                <p className="text-destructive text-sm">{signupForm.formState.errors.confirmPassword.message}</p>
-              )}
-            </div>
-
-            <Button
-              type="submit"
-              className="w-full transition-all duration-200"
-              disabled={isPending || !signupForm.formState.isValid}
-            >
-              {isPending ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  회원가입 중...
-                </>
-              ) : (
-                '회원가입'
-              )}
-            </Button>
-          </form>
+          <>
+            한눈IT 계정을
+            <br />
+            만들어 볼까요?
+          </>
         )}
+      </h1>
+      <p className="mt-2 text-[15px] leading-relaxed text-gray-500">
+        {isLogin
+          ? '로그인하면 좋아요한 글과 읽은 글을 모아 볼 수 있어요.'
+          : '가입하면 주간 뉴스레터와 좋아요 기록을 쓸 수 있어요.'}
+      </p>
 
-        <div className="mt-6 text-center">
-          <Button
-            variant="link"
-            onClick={toggleMode}
-            className="hover:text-primary text-sm transition-colors"
-            disabled={isPending}
-          >
-            {isLogin ? '계정이 없으신가요? 회원가입' : '이미 계정이 있으신가요? 로그인'}
-          </Button>
+      <div className="mt-8">
+        <SocialLogin />
+      </div>
+
+      <div className="my-7 flex items-center gap-3 text-[13px] text-gray-400">
+        <span className="h-px flex-1 bg-gray-200" />
+        이메일로 {isLogin ? '로그인' : '가입'}
+        <span className="h-px flex-1 bg-gray-200" />
+      </div>
+
+      {error && (
+        <div role="alert" className="mb-5 rounded-xl bg-red-50 px-4 py-3 text-[14px] leading-relaxed text-red-700">
+          {error}
         </div>
-      </CardContent>
-    </Card>
+      )}
+
+      {isLogin ? (
+        <form onSubmit={loginForm.handleSubmit(onLoginSubmit)} className="space-y-5" noValidate>
+          <Field
+            id="email"
+            type="email"
+            label="이메일"
+            autoComplete="email"
+            placeholder="name@example.com"
+            error={loginErrors.email?.message}
+            {...loginForm.register('email', emailValidation)}
+          />
+          <Field
+            id="password"
+            type={showPassword ? 'text' : 'password'}
+            label="비밀번호"
+            autoComplete="current-password"
+            placeholder="비밀번호"
+            error={loginErrors.password?.message}
+            trailing={<RevealButton shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />}
+            {...loginForm.register('password', { required: '비밀번호를 입력해 주세요' })}
+          />
+          <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending || !loginForm.formState.isValid}>
+            {isPending ? <DotsLoader label="로그인하는 중" tone="light" /> : '로그인'}
+          </Button>
+        </form>
+      ) : (
+        <form onSubmit={signupForm.handleSubmit(onSignupSubmit)} className="space-y-5" noValidate>
+          <Field
+            id="signup-email"
+            type="email"
+            label="이메일"
+            autoComplete="email"
+            placeholder="name@example.com"
+            error={signupErrors.email?.message}
+            {...signupForm.register('email', emailValidation)}
+          />
+          <div className="space-y-2.5">
+            <Field
+              id="signup-password"
+              type={showPassword ? 'text' : 'password'}
+              label="비밀번호"
+              autoComplete="new-password"
+              placeholder="영문 대소문자와 숫자를 섞어 6자 이상"
+              error={signupErrors.password?.message}
+              trailing={<RevealButton shown={showPassword} onToggle={() => setShowPassword(!showPassword)} />}
+              {...signupForm.register('password', passwordValidation)}
+            />
+            {currentPassword && (
+              <div className="flex items-center gap-3" aria-live="polite">
+                <div className="flex flex-1 gap-1">
+                  {[1, 2, 3].map((step) => (
+                    <span
+                      key={step}
+                      className={`h-1 flex-1 rounded-full transition-colors ${
+                        step <= strengthInfo.level ? strengthInfo.bar : 'bg-gray-200'
+                      }`}
+                    />
+                  ))}
+                </div>
+                <span className={`text-[12px] font-semibold ${strengthInfo.text}`}>{strengthInfo.label}</span>
+              </div>
+            )}
+          </div>
+          <Field
+            id="confirmPassword"
+            type={showConfirmPassword ? 'text' : 'password'}
+            label="비밀번호 확인"
+            autoComplete="new-password"
+            placeholder="한 번 더 입력해 주세요"
+            error={signupErrors.confirmPassword?.message}
+            trailing={
+              <RevealButton shown={showConfirmPassword} onToggle={() => setShowConfirmPassword(!showConfirmPassword)} />
+            }
+            {...signupForm.register('confirmPassword', {
+              required: '비밀번호를 한 번 더 입력해 주세요',
+              validate: (value) => value === signupForm.watch('password') || '비밀번호가 서로 달라요',
+            })}
+          />
+          <Button type="submit" size="lg" className="mt-2 w-full" disabled={isPending || !signupForm.formState.isValid}>
+            {isPending ? <DotsLoader label="가입하는 중" tone="light" /> : '가입하기'}
+          </Button>
+        </form>
+      )}
+
+      <p className="mt-8 text-center text-[14px] text-gray-500">
+        {isLogin ? '아직 계정이 없나요?' : '이미 계정이 있나요?'}
+        <button
+          type="button"
+          onClick={toggleMode}
+          disabled={isPending}
+          className="ml-1.5 font-semibold text-gray-900 underline-offset-4 hover:underline disabled:opacity-40"
+        >
+          {isLogin ? '회원가입' : '로그인'}
+        </button>
+      </p>
+    </div>
   );
 }

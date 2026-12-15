@@ -12,6 +12,8 @@ export interface Article {
   is_domestic: boolean;
   thumbnail: string;
   summary: string;
+  /** 한눈 해설(키워드·난이도·추천 대상). 해설이 없거나 마이그레이션 전이면 없음 */
+  insight?: unknown;
   view_count?: number;
   comment_count?: number;
   like_count?: number;

@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { ArticleSummarizer } from '@/lib/summarizer/summarizer';
 import { checkIsAdmin } from '@/lib/admin';
+import { saveSummary } from '@/lib/summarizer/pendingSummaries';
 
 export async function POST(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -21,10 +22,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     // Gemini 키 확인
     const geminiKey = process.env.GEMINI_API_KEY || '';
     if (!geminiKey) {
-      return NextResponse.json(
-        { success: false, error: 'Gemini API key not configured' },
-        { status: 500 },
-      );
+      return NextResponse.json({ success: false, error: 'Gemini API key not configured' }, { status: 500 });
     }
 
     // 아티클 가져오기
@@ -35,10 +33,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       .single();
 
     if (fetchError || !article) {
-      return NextResponse.json(
-        { success: false, error: 'Article not found', details: fetchError },
-        { status: 404 },
-      );
+      return NextResponse.json({ success: false, error: 'Article not found', details: fetchError }, { status: 404 });
     }
 
     // 이미 요약이 있는 경우
@@ -61,26 +56,20 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
 
     // 콘텐츠가 없는 경우
     if (!article.content || article.content.trim().length < 100) {
-      return NextResponse.json(
-        { success: false, error: 'Article content is too short or missing' },
-        { status: 400 },
-      );
+      return NextResponse.json({ success: false, error: 'Article content is too short or missing' }, { status: 400 });
     }
 
     // 요약 생성
     console.log(`🔄 Generating summary for article: ${article.title}`);
     const summarizer = new ArticleSummarizer(geminiKey);
-    const summary = await summarizer.summarizeArticle(article.content, article.title);
+    const { summary, insight } = await summarizer.summarizeWithInsight(article.content, article.title);
 
     if (!summary) {
-      return NextResponse.json(
-        { success: false, error: 'Failed to generate summary' },
-        { status: 500 },
-      );
+      return NextResponse.json({ success: false, error: 'Failed to generate summary' }, { status: 500 });
     }
 
     // DB 업데이트
-    const { error: updateError } = await supabase.from('articles').update({ summary }).eq('id', articleId);
+    const { error: updateError } = await saveSummary(supabase, articleId, insight ? { summary, insight } : { summary });
 
     if (updateError) {
       return NextResponse.json(
@@ -98,6 +87,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
       success: true,
       message: 'Summary generated successfully',
       summary,
+      insight,
       regenerated: true,
     });
   } catch (error) {

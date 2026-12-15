@@ -3,7 +3,6 @@
 import { useState, useCallback, useEffect, useMemo, Suspense } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Loader2 } from 'lucide-react';
 import { useSearch } from '@/hooks/useSearch';
 import { useArticleActions } from '@/hooks/useArticleActions';
 import { PaginationWrapper } from '@/components/ui/pagination-wrapper';
@@ -21,6 +20,7 @@ import { Button } from '@/components/ui/button';
 import SearchInput from '@/components/SearchInput';
 import SelectBox from '@/components/select/SelectBox';
 import { CategoryTabs } from '@/components/articles/CategoryTabs';
+import { DotsLoader } from '@/components/ui/DotsLoader';
 import { ArticlesHero } from '@/app/articles/components/ArticlesHero';
 import { ArticleGrid } from '@/app/articles/components/ArticleGrid';
 import { ArticlesSidebar } from '@/app/articles/components/ArticlesSidebar';
@@ -327,12 +327,12 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
               isOpen={isSidebarOpen}
               onClose={() => setIsSidebarOpen(false)}
             />
-            <div className="flex-1">
+            <div className="min-w-0 flex-1">
               <div className="flex min-h-[400px] items-center justify-center">
                 <Card className="w-full max-w-md">
                   <CardHeader className="text-center">
-                    <CardTitle className="text-destructive">오류가 발생했습니다</CardTitle>
-                    <CardDescription>아티클을 불러올 수 없습니다.</CardDescription>
+                    <CardTitle className="text-gray-900">아티클을 불러오지 못했어요</CardTitle>
+                    <CardDescription>잠시 후 다시 시도해 주세요.</CardDescription>
                   </CardHeader>
                   <CardContent className="text-center">
                     <Button onClick={() => refetch()} variant="outline">
@@ -358,17 +358,17 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
       />
 
       {/* 메인 컨텐츠 */}
-      <div className="container mx-auto px-3 py-6 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
         <ArticlesHero />
 
         {/* 메인 컨텐츠 영역 */}
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
           {/* 왼쪽 메인 컨텐츠 */}
-          <div className="flex-1">
+          <div className="min-w-0 flex-1">
             {/* 검색 및 정렬 */}
             <div className="mb-6 sm:mb-8">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
-                <div className="w-full sm:max-w-md">
+                <div className="w-full sm:max-w-lg sm:flex-1">
                   <SearchInput onSearch={handleSearch} isSearching={isSearching} initialValue={searchValue} />
                 </div>
                 {selectedCategory !== 'videos' && (
@@ -381,26 +381,28 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
               {/* 현재 보고 있는 목록 제목 (검색어/카테고리) */}
               <h2 className="sr-only">{categoryTitle}</h2>
 
-              {/* 로딩 상태 표시 */}
-              {isPlaceholderData && (
-                <div className="mt-4 flex items-center gap-2 rounded-md border border-blue-200 bg-blue-50 p-3 text-sm text-blue-800">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  새로운 데이터를 불러오는 중...
-                </div>
-              )}
-
               {/* 카테고리 메뉴 */}
-              <CategoryTabs selectedCategory={selectedCategory} onCategoryChange={handleCategoryChange} />
+              <div className="flex items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <CategoryTabs selectedCategory={selectedCategory} onCategoryChange={handleCategoryChange} />
+                </div>
+                {isPlaceholderData && <DotsLoader label="글을 불러오는 중" className="mt-5 shrink-0" />}
+              </div>
             </div>
 
-            {/* 아티클 그리드 */}
-            <ArticleGrid
-              articles={data?.articles ?? []}
-              selectedCategory={selectedCategory}
-              searchValue={debouncedSearchValue}
-              failedImages={failedImages}
-              onImageError={handleImageError}
-            />
+            {/* 아티클 그리드: 다음 목록을 불러오는 동안엔 지금 목록을 흐리게 둔다 */}
+            <div
+              aria-busy={isPlaceholderData}
+              className={`transition-opacity duration-200 ${isPlaceholderData ? 'pointer-events-none opacity-40' : ''}`}
+            >
+              <ArticleGrid
+                articles={data?.articles ?? []}
+                selectedCategory={selectedCategory}
+                searchValue={debouncedSearchValue}
+                failedImages={failedImages}
+                onImageError={handleImageError}
+              />
+            </div>
 
             {/* 페이지네이션 */}
             {data?.pagination && data.pagination.totalPages > 1 && (
@@ -434,11 +436,11 @@ function InitialArticlesView({ initialData }: { initialData: ArticlesResponse })
   return (
     <div className="min-h-screen bg-white">
       <Header handleRefreshRSS={noopAsync} />
-      <div className="container mx-auto px-3 py-6 sm:px-6 sm:py-12">
+      <div className="mx-auto max-w-7xl px-4 pb-16 pt-8 sm:px-6 sm:pt-12">
         <ArticlesHero />
-        <div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
-          <div className="flex-1">
-            <h2 className="mb-6 text-lg font-semibold text-gray-900">{CATEGORY_TITLES.domestic}</h2>
+        <div className="flex flex-col gap-10 lg:flex-row lg:gap-12">
+          <div className="min-w-0 flex-1">
+            <h2 className="mb-6 text-[22px] font-bold tracking-tight text-gray-900">{CATEGORY_TITLES.domestic}</h2>
             <ArticleGrid
               articles={initialData.articles}
               selectedCategory="domestic"

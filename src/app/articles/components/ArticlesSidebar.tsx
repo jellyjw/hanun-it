@@ -5,7 +5,7 @@ import { WeeklyPopularSidebar } from '@/components/sidebar/WeeklyPopularSidebar'
 export function ArticlesSidebar() {
   return (
     <div className="mt-6 w-full sm:mt-8 lg:mt-0 lg:w-80">
-      <div className="space-y-6 sm:space-y-8 lg:sticky lg:top-24 lg:transition-all lg:duration-300">
+      <div className="space-y-8 lg:sticky lg:top-24">
         <NewsletterSubscribeCard />
         <WeeklyPopularSidebar />
       </div>

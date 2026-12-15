@@ -2,7 +2,6 @@
 
 import Image from 'next/image';
 import { useAuth } from '@/hooks/useAuth';
-import { Card, CardContent } from '@/components/ui/card';
 
 function getActualProvider(user: { app_metadata?: Record<string, unknown> } | null): string {
   if (!user) return '';
@@ -79,55 +78,51 @@ function ProviderBadge({ provider }: { provider: string }) {
 export default function ProfileSection() {
   const { user, loading: authLoading } = useAuth();
 
-  const displayName =
-    user?.user_metadata?.full_name || user?.email?.split('@')[0] || '사용자';
+  const displayName = user?.user_metadata?.full_name || user?.email?.split('@')[0] || '사용자';
   const avatarUrl = user?.user_metadata?.avatar_url || null;
 
   if (authLoading) {
     return (
-      <Card>
-        <CardContent className="p-6">
-          <div className="flex animate-pulse items-center gap-5">
-            <div className="h-16 w-16 rounded-full bg-gray-100" />
-            <div className="flex-1 space-y-2.5">
-              <div className="h-5 w-28 rounded bg-gray-100" />
-              <div className="h-4 w-44 rounded bg-gray-100" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="flex animate-pulse items-center gap-4">
+        <div className="h-16 w-16 rounded-full bg-gray-100" />
+        <div className="flex-1 space-y-2.5">
+          <div className="h-6 w-32 rounded bg-gray-100" />
+          <div className="h-4 w-48 rounded bg-gray-100" />
+        </div>
+      </div>
     );
   }
 
+  const provider = getActualProvider(user);
+  const joined = user?.created_at
+    ? new Date(user.created_at).toLocaleDateString('ko-KR', { year: 'numeric', month: 'long', day: 'numeric' })
+    : '';
+
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center gap-5">
-          {avatarUrl ? (
-            <Image
-              src={avatarUrl}
-              alt={displayName}
-              width={64}
-              height={64}
-              className="h-16 w-16 shrink-0 rounded-full object-cover"
-            />
-          ) : (
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-gray-100 text-xl font-semibold text-gray-400 dark:bg-gray-800">
-              {displayName[0]?.toUpperCase() || '?'}
-            </div>
-          )}
-          <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2">
-              <p className="truncate text-lg font-semibold">{displayName}</p>
-              <ProviderBadge provider={getActualProvider(user)} />
-            </div>
-            <p className="text-muted-foreground truncate text-sm">{user?.email}</p>
-            <p className="text-muted-foreground mt-0.5 text-xs">
-              {user?.created_at ? new Date(user.created_at).toLocaleDateString('ko-KR') : ''} 가입
-            </p>
-          </div>
+    <div className="flex items-center gap-4">
+      {avatarUrl ? (
+        <Image
+          src={avatarUrl}
+          alt=""
+          width={64}
+          height={64}
+          className="h-16 w-16 shrink-0 rounded-full object-cover ring-1 ring-black/5"
+        />
+      ) : (
+        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-brand-50 text-[24px] font-bold text-brand-700">
+          {displayName[0]?.toUpperCase() || '?'}
         </div>
-      </CardContent>
-    </Card>
+      )}
+      <div className="min-w-0 flex-1">
+        <h1 className="truncate text-[22px] font-bold leading-tight tracking-[-0.02em] text-gray-900">
+          {displayName}님
+        </h1>
+        <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[14px] text-gray-500">
+          <span className="truncate">{user?.email}</span>
+          <ProviderBadge provider={provider} />
+        </div>
+        {joined && <p className="mt-1 text-[13px] text-gray-400">{joined}부터 함께하고 있어요</p>}
+      </div>
+    </div>
   );
 }

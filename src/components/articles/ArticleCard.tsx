@@ -3,7 +3,7 @@
 import React from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { Eye, Play } from 'lucide-react';
+import { Eye, Heart, Play } from 'lucide-react';
 import FallbackThumbnail from '@/components/FallbackThumbnail';
 import { ArticleCardData } from '@/types/articles';
 
@@ -59,27 +59,27 @@ export const ArticleCard = React.memo(function ArticleCard({
   failedImages,
   onImageError,
 }: ArticleCardProps) {
+  const isVideo = article.category === 'videos';
+  const showImage =
+    (article.thumbnail || (article.thumbnail === '' && article.source_name === '우아한형제들 기술블로그')) &&
+    !failedImages.has(article.id);
+
   return (
     <Link
       href={getArticleHref(article, selectedCategory)}
-      className="group flex h-auto min-h-0 w-full cursor-pointer flex-col overflow-hidden rounded-lg bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
+      className="group flex w-full flex-col gap-3 rounded-[8px] outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-4"
+    >
       {/* 썸네일 */}
-      <div
-        className={`relative aspect-video w-full overflow-hidden bg-gray-100 ${
-          article.category === 'videos' ? 'sm:aspect-video' : 'sm:aspect-[4/3]'
-        }`}>
-        {(article.thumbnail ||
-          (article.thumbnail === '' && article.source_name === '우아한형제들 기술블로그')) &&
-        !failedImages.has(article.id) ? (
+      <div className="relative aspect-video w-full overflow-hidden rounded-[8px] bg-gray-100">
+        {showImage ? (
           <Image
             src={preprocessThumbnail(article)}
-            alt={article.title}
+            alt=""
             fill
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+            className="object-cover transition-transform duration-200 ease-out group-hover:scale-[1.03]"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             loading="lazy"
             priority={false}
-            style={{ objectFit: 'cover' }}
             onError={() => onImageError(article.id)}
           />
         ) : (
@@ -90,16 +90,18 @@ export const ArticleCard = React.memo(function ArticleCard({
             isDomestic={article.is_domestic}
           />
         )}
+        {/* 누르는 동안 살짝 어두워지는 덮개 */}
+        <div className="pointer-events-none absolute inset-0 rounded-[8px] ring-1 ring-inset ring-black/[0.04] transition-colors duration-200 group-hover:bg-black/[0.03] group-active:bg-black/10" />
 
-        {article.category === 'videos' && (
+        {isVideo && (
           <>
-            <div className="absolute inset-0 flex items-center justify-center bg-black/20 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
-              <div className="flex h-12 w-12 items-center justify-center rounded-full bg-red-600 shadow-lg">
-                <Play className="ml-0.5 h-6 w-6 text-white" fill="currentColor" />
+            <div className="absolute inset-0 flex items-center justify-center">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full bg-black/55 backdrop-blur-sm">
+                <Play className="ml-0.5 h-5 w-5 text-white" fill="currentColor" />
               </div>
             </div>
             {article.duration && (
-              <div className="absolute bottom-2 right-2 rounded bg-black/80 px-2 py-1 text-xs font-medium text-white">
+              <div className="absolute bottom-2 right-2 rounded-md bg-black/75 px-1.5 py-0.5 text-xs font-medium tabular-nums text-white">
                 {article.duration}
               </div>
             )}
@@ -107,49 +109,31 @@ export const ArticleCard = React.memo(function ArticleCard({
         )}
       </div>
 
-      {/* 컨텐츠 */}
-      <div className="flex flex-1 flex-col p-4">
-        <div className="mb-2 flex items-center justify-between">
-          <span
-            className={`text-xs font-medium ${
-              article.category === 'videos' ? 'text-red-600' : 'text-emerald-600'
-            }`}>
-            {article.source_name}
-          </span>
-          <span className="text-xs text-gray-500">
-            {new Date(article.pub_date).toLocaleDateString('ko-KR', {
-              month: 'short',
-              day: 'numeric',
-            })}
+      {/* 내용 */}
+      <div className="flex flex-1 flex-col gap-1.5 px-0.5">
+        <div className="flex items-center gap-2 text-[13px]">
+          <span className="truncate font-semibold text-gray-700">{article.source_name}</span>
+          <span className="shrink-0 text-gray-500">
+            {new Date(article.pub_date).toLocaleDateString('ko-KR', { month: 'long', day: 'numeric' })}
           </span>
         </div>
-        <h3 className="mb-2 line-clamp-2 text-sm font-semibold text-gray-900 sm:text-base">
+        <h3 className="line-clamp-2 text-[17px] font-bold leading-snug tracking-tight text-gray-900">
           {article.title}
         </h3>
-        <p className="line-clamp-2 flex-1 text-xs text-gray-600 sm:text-sm">{article.description}</p>
-        <div className="mt-3 flex items-center justify-between">
-          <span
-            className={`rounded-full px-3 py-1.5 text-xs font-medium text-white transition-all duration-200 group-hover:shadow-md sm:px-4 sm:py-2 sm:text-sm ${
-              article.category === 'videos'
-                ? 'bg-red-500 group-hover:bg-red-600'
-                : 'bg-emerald-500 group-hover:bg-emerald-600'
-            }`}>
-            {article.category === 'videos' ? 'Watch Video' : 'Read More'}
-          </span>
-          <div className="flex items-center gap-2 text-xs text-gray-500 sm:gap-3 sm:text-sm">
-            {article.category === 'videos' && article.view_count ? (
-              <div className="flex items-center gap-1">
-                <Eye className="h-3 w-3" />
-                <span>{article.view_count.toLocaleString()}</span>
-              </div>
-            ) : (article.like_count || 0) > 0 ? (
-              <div className="flex items-center gap-1">
-                <span className="text-xs">&#10084;&#65039;</span>
-                <span>{article.like_count}</span>
-              </div>
-            ) : null}
+        {article.description && (
+          <p className="line-clamp-2 text-[15px] leading-relaxed text-gray-600">{article.description}</p>
+        )}
+        {isVideo && article.view_count ? (
+          <div className="mt-1 flex items-center gap-1 text-[13px] text-gray-500">
+            <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">조회수 {article.view_count.toLocaleString()}회</span>
           </div>
-        </div>
+        ) : (article.like_count || 0) > 0 ? (
+          <div className="mt-1 flex items-center gap-1 text-[13px] text-gray-500">
+            <Heart className="h-3.5 w-3.5" aria-hidden="true" />
+            <span className="tabular-nums">좋아요 {article.like_count}</span>
+          </div>
+        ) : null}
       </div>
     </Link>
   );

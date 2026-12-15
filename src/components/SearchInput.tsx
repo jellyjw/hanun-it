@@ -15,7 +15,7 @@ interface SearchInputProps {
 export default function SearchInput({
   onSearch,
   isSearching = false,
-  placeholder = '아티클 제목, 내용, 출처를 검색하세요...',
+  placeholder = '제목, 내용, 출처로 검색',
   initialValue = '',
 }: SearchInputProps) {
   const { register, watch, setValue, reset } = useForm<SearchFormData>({
@@ -37,25 +37,30 @@ export default function SearchInput({
   return (
     <div className="relative w-full">
       <div className="relative">
-        <Search className="text-muted-foreground absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 transform" />
+        <Search
+          className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-gray-500"
+          aria-hidden="true"
+        />
         <input
           {...register('query')}
           type="text"
           placeholder={placeholder}
-          className="border-input focus:ring-ring w-full rounded-lg border bg-background py-2.5 pl-10 pr-12 text-sm outline-none transition-all duration-200 focus:border-transparent focus:ring-2 sm:py-3"
+          aria-label="아티클 검색"
+          className="h-12 w-full rounded-xl border border-transparent bg-gray-100 pl-12 pr-12 text-[15px] text-gray-900 outline-none transition-colors duration-200 placeholder:text-gray-500 focus:border-brand-500 focus:bg-white focus:ring-1 focus:ring-brand-500"
         />
         {query && !isSearching && (
           <button
             type="button"
             onClick={handleClear}
-            className="text-muted-foreground absolute right-3 top-1/2 -translate-y-1/2 transform transition-colors hover:text-foreground"
+            aria-label="검색어 지우기"
+            className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-900"
           >
             <X className="h-4 w-4" />
           </button>
         )}
         {isSearching && (
-          <div className="absolute right-3 top-0 flex h-full items-center">
-            <Loader2 className="text-primary h-4 w-4 animate-spin" />
+          <div className="absolute right-4 top-0 flex h-full items-center">
+            <Loader2 className="h-4 w-4 animate-spin text-brand-600" />
           </div>
         )}
       </div>

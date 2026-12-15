@@ -27,6 +27,10 @@ export default function AboutPage() {
             붙입니다. 긴 글을 열기 전에 내게 필요한 글인지 바로 판단할 수 있습니다.
           </li>
           <li>
+            <strong>한눈 해설</strong>: 요약과 함께 글의 핵심 키워드, 난이도(입문·중급·고급), 어떤 개발자에게 특히
+            도움이 되는지를 정리해 읽을 글을 고르기 쉽게 합니다.
+          </li>
+          <li>
             <strong>분야별 분류와 검색</strong>: 프론트엔드, 백엔드, AI·데이터, 개인 블로그 등으로 나누고 제목·출처로
             검색할 수 있습니다.
           </li>
@@ -49,7 +53,7 @@ export default function AboutPage() {
           <li>AI 요약은 이해를 돕기 위한 참고 자료이며, 정확한 내용은 원문을 기준으로 합니다.</li>
           <li>
             원문 작성자가 게시 중단을 요청하시면 확인 후 바로 내립니다. 요청은{' '}
-            <Link href="/contact" className="text-purple-600 underline underline-offset-4">
+            <Link href="/contact" className="text-brand-600 underline underline-offset-4">
               문의하기
             </Link>
             로 보내 주세요.

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { EXCLUDED_SOURCES_FILTER } from '@/utils/articleQuality';
 import { ARTICLE_LIST_SELECT } from '@/app/articles/listQuery';
+import { fetchMixedDomesticLatest } from '@/app/articles/mixedList';
 
 // 5분 캐싱
 export const revalidate = 300;
@@ -21,6 +22,22 @@ export async function GET(request: NextRequest) {
     const cacheKey = `articles-${category}-${isDomestic}-${searchValue}-${sort}-${page}-${limit}`;
 
     const supabase = await createClient();
+
+    // 국내 최신순 기본 목록은 GeekNews를 페이지마다 일정 개수만 섞어 보여준다(첫 화면 쏠림 방지).
+    if (category === 'domestic' && sort === 'latest' && !(searchValue && searchValue.trim())) {
+      const { articles, total } = await fetchMixedDomesticLatest(supabase, page, limit);
+      const totalPages = Math.ceil(total / limit);
+      const response = NextResponse.json({
+        success: true,
+        articles,
+        pagination: { page, limit, total, totalPages, hasNext: page < totalPages, hasPrev: page > 1 },
+        searchValue,
+        sort,
+        maxViewCount: 0,
+      });
+      response.headers.set('Cache-Control', 'public, s-maxage=300, stale-while-revalidate=600');
+      return response;
+    }
 
     // 단일 쿼리로 필요한 데이터만 조회
     let query = supabase
