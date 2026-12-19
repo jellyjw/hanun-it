@@ -1,12 +1,12 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { createClient as createServiceRoleClient } from '@supabase/supabase-js';
-import { toSafeArticleHtml } from '@/utils/sanitize';
+import { toPublicArticle } from '@/utils/publicArticle';
 
-// 본문은 서버에서 정제한 HTML만 응답한다(클라이언트가 새니타이저를 갖지 않도록).
-function withSafeContent<T extends { content?: string | null }>(article: T): T {
-  if (!article?.content) return article;
-  return { ...article, content: toSafeArticleHtml(article.content) };
+// 본문은 서버에서 정제하고 미리보기에 쓸 앞부분만 응답한다(원문 전체를 다시 배포하지 않도록).
+function withSafeContent<T extends { content?: string | null }>(article: T) {
+  if (!article) return article;
+  return toPublicArticle(article);
 }
 
 type Props = {

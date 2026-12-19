@@ -59,6 +59,24 @@ export function hasOriginalSummary(article: QualityCheckable | null | undefined)
   return true;
 }
 
+/** 목록 카드·메타 설명에 쓰는 원문 발췌의 최대 길이 */
+export const MAX_SOURCE_EXCERPT_LENGTH = 100;
+
+/**
+ * 목록 카드와 검색 결과 설명(meta description)에 쓰는 한두 줄 설명.
+ * 한눈IT가 만든 AI 요약이 있으면 그 요약을 쓰고, 없으면 원문 설명(RSS description)을 짧게 잘라 쓴다.
+ * 예전에는 첫 화면 카드마다 원문 발췌를 300자씩 그대로 실어서(화면엔 두 줄만 보여도 HTML엔 전부 있음)
+ * 첫 화면 글자의 대부분이 다른 사이트의 문장이었다.
+ */
+export function publicDescription(article: QualityCheckable | null | undefined): string {
+  if (!article) return '';
+  if (hasOriginalSummary(article)) return normalize(article.summary);
+  const source = normalize(article.description);
+  if (!source) return '';
+  if (source.length <= MAX_SOURCE_EXCERPT_LENGTH) return source;
+  return `${source.slice(0, MAX_SOURCE_EXCERPT_LENGTH).trimEnd()}…`;
+}
+
 /**
  * 공개 태그 피드(Medium - Programming 등)에 섞여 들어오는 스팸 글 판별.
  * 2026-12 기준 DB에 쌓인 스팸 487건은 모두 이란 휴대전화 번호(09로 시작)나 페르시아어 홍보 문구였다.

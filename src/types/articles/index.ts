@@ -14,6 +14,8 @@ export interface Article {
   summary: string;
   /** 한눈 해설(키워드·난이도·추천 대상). 해설이 없거나 마이그레이션 전이면 없음 */
   insight?: unknown;
+  /** 상세 화면용: 서버가 원문 전체로 계산한 읽는 시간(브라우저엔 본문 앞부분만 보낸다) */
+  reading_minutes?: number | null;
   view_count?: number;
   comment_count?: number;
   like_count?: number;
