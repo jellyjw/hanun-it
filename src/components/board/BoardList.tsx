@@ -17,14 +17,24 @@ export function CategoryBadge({ category }: { category: PostCategory }) {
   );
 }
 
-/** 게시판 분류 탭. active가 없으면 '전체' */
-export function BoardTabs({ active }: { active?: PostCategory }) {
+/**
+ * 게시판 분류 탭. active가 없으면 '전체'.
+ * 공개된 글이 있는 분류만 보여 준다(빈 분류 탭을 누르면 "아직 올라온 글이 없어요"만 나오는 빈 화면이 되므로).
+ */
+export function BoardTabs({ active, available }: { active?: PostCategory; available: PostCategory[] }) {
   const tabs = [
     { href: '/board', label: '전체', value: undefined },
-    ...POST_CATEGORIES.map((c) => ({ href: `/board/category/${c.value}`, label: c.label, value: c.value })),
+    ...POST_CATEGORIES.filter((c) => available.includes(c.value) || c.value === active).map((c) => ({
+      href: `/board/category/${c.value}`,
+      label: c.label,
+      value: c.value,
+    })),
   ];
   return (
-    <nav aria-label="게시판 분류" className="flex gap-x-1 overflow-x-auto border-b border-gray-100 [scrollbar-width:none]">
+    <nav
+      aria-label="게시판 분류"
+      className="flex gap-x-1 overflow-x-auto border-b border-gray-100 [scrollbar-width:none]"
+    >
       {tabs.map((tab) => {
         const selected = tab.value === active;
         return (
