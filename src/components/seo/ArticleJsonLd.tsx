@@ -1,4 +1,5 @@
 import { Article } from '@/types/articles';
+import { publicDescription } from '@/utils/articleQuality';
 import { getArticleUrl, getImageUrl } from '@/utils/url';
 
 interface ArticleJsonLdProps {
@@ -11,7 +12,7 @@ export default function ArticleJsonLd({ article, articleId }: ArticleJsonLdProps
     '@context': 'https://schema.org',
     '@type': 'NewsArticle',
     headline: article.title,
-    description: article.description || article.title,
+    description: publicDescription(article) || article.title,
     image: getImageUrl(article.thumbnail),
     datePublished: article.pub_date,
     author: {

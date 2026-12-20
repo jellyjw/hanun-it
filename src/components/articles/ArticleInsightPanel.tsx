@@ -5,6 +5,8 @@ import { estimateReadingMinutes, normalizeInsight } from '@/lib/summarizer/insig
 interface ArticleInsightPanelProps {
   insight: unknown;
   content: string | null | undefined;
+  /** 서버가 원문 전체 길이로 미리 계산한 읽는 시간. 있으면 content보다 우선한다(브라우저엔 본문 앞부분만 오므로). */
+  readingMinutes?: number | null;
 }
 
 const LEVEL_STYLE: Record<string, string> = {
@@ -17,9 +19,13 @@ const LEVEL_STYLE: Record<string, string> = {
  * 한눈 해설: AI 요약 위에 난이도·읽는 시간·키워드·추천 대상을 보여준다.
  * 해설이 없는 기사(마이그레이션 전, 해설 생성 실패)는 읽는 시간만 보여주고, 그것도 없으면 아무것도 그리지 않는다.
  */
-export default function ArticleInsightPanel({ insight: rawInsight, content }: ArticleInsightPanelProps) {
+export default function ArticleInsightPanel({
+  insight: rawInsight,
+  content,
+  readingMinutes,
+}: ArticleInsightPanelProps) {
   const insight = normalizeInsight(rawInsight);
-  const minutes = estimateReadingMinutes(content);
+  const minutes = readingMinutes !== undefined ? readingMinutes : estimateReadingMinutes(content);
   if (!insight && !minutes) return null;
 
   return (

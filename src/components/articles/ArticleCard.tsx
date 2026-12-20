@@ -6,6 +6,7 @@ import Link from 'next/link';
 import { Eye, Heart, Play } from 'lucide-react';
 import FallbackThumbnail from '@/components/FallbackThumbnail';
 import { ArticleCardData } from '@/types/articles';
+import { publicDescription } from '@/utils/articleQuality';
 
 interface ArticleCardProps {
   article: ArticleCardData;
@@ -60,6 +61,7 @@ export const ArticleCard = React.memo(function ArticleCard({
   onImageError,
 }: ArticleCardProps) {
   const isVideo = article.category === 'videos';
+  const blurb = isVideo ? article.description : publicDescription(article);
   const showImage =
     (article.thumbnail || (article.thumbnail === '' && article.source_name === '우아한형제들 기술블로그')) &&
     !failedImages.has(article.id);
@@ -120,9 +122,7 @@ export const ArticleCard = React.memo(function ArticleCard({
         <h3 className="line-clamp-2 text-[17px] font-bold leading-snug tracking-tight text-gray-900">
           {article.title}
         </h3>
-        {article.description && (
-          <p className="line-clamp-2 text-[15px] leading-relaxed text-gray-600">{article.description}</p>
-        )}
+        {blurb && <p className="line-clamp-2 text-[15px] leading-relaxed text-gray-600">{blurb}</p>}
         {isVideo && article.view_count ? (
           <div className="mt-1 flex items-center gap-1 text-[13px] text-gray-500">
             <Eye className="h-3.5 w-3.5" aria-hidden="true" />

@@ -19,7 +19,6 @@ import ScrollNavigation from '@/components/ui/ScrollNavigation';
 import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
-import { extractLeadText, getContentPreview } from '@/utils/contentPreview';
 import { hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/articleQuality';
 
 interface ArticleDetailClientProps {
@@ -374,7 +373,11 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     </h2>
                   </div>
 
-                  <ArticleInsightPanel insight={article.insight} content={article.content} />
+                  <ArticleInsightPanel
+                    insight={article.insight}
+                    content={article.content}
+                    readingMinutes={article.reading_minutes}
+                  />
 
                   <ul className="space-y-1.5">
                     {(article.summary as string)
@@ -400,8 +403,6 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                     한눈IT가 원문을 AI로 요약·분석했어요. 정확한 내용은 원문에서 확인해 주세요.
                   </p>
                 </section>
-
-                {article.content && <LeadPreview html={article.content} sourceName={article.source_name} />}
 
                 <InArticleAd />
               </>
@@ -467,29 +468,6 @@ function AiSummaryNotice({ reason }: { reason: 'already-summarized' | 'unavailab
         {reason === 'already-summarized'
           ? '이미 요약된 글이라 AI 요약은 제공하지 않아요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'
           : '이 글은 아직 AI 요약이 없어요. 아래 미리보기나 원문에서 내용을 확인해 주세요.'}
-      </p>
-    </section>
-  );
-}
-
-/**
- * AI 요약이 있는(광고가 붙는) 글의 원문 맛보기. 원문 문장이 페이지의 대부분이 되지 않도록 300자 안팎만 보여 준다.
- */
-function LeadPreview({ html, sourceName }: { html: string; sourceName?: string | null }) {
-  const lead = extractLeadText(html, 300);
-  if (!lead) return null;
-
-  return (
-    <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200" aria-labelledby="lead-preview-title">
-      <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3">
-        <h2 id="lead-preview-title" className="text-[14px] font-bold text-gray-700">
-          본문 미리보기
-        </h2>
-        {sourceName && <span className="truncate text-[13px] text-gray-500">출처 {sourceName}</span>}
-      </div>
-      <p className="px-5 py-4 text-[15px] leading-[1.7] text-gray-600 sm:px-6">{lead}</p>
-      <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
-        첫 부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
       </p>
     </section>
   );

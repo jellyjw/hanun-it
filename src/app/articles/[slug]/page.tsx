@@ -4,8 +4,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { createPublicClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
-import { toSafeArticleHtml } from '@/utils/sanitize';
-import { hasOriginalSummary } from '@/utils/articleQuality';
+import { toPublicArticle } from '@/utils/publicArticle';
+import { hasOriginalSummary, publicDescription } from '@/utils/articleQuality';
 import { normalizeInsight } from '@/lib/summarizer/insight';
 import { getArticleUrl, getImageUrl } from '@/utils/url';
 import { ARTICLE_CATEGORIES, CATEGORY_INFO, type CategoryType } from '@/utils/constants';
@@ -87,7 +87,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
   // <title>은 루트 레이아웃 template('%s | 한눈IT')이 접미사를 붙인다. OG·트위터 제목에만 직접 붙인다.
   const title = `${article.title} | 한눈IT`;
-  const description = article.description || article.title;
+  const description = publicDescription(article) || article.title;
   const ogImageUrl = `https://hanun-it.com/api/og?title=${encodeURIComponent(article.title)}&source=${encodeURIComponent(article.source_name)}&category=${encodeURIComponent(article.category)}`;
   const articleUrl = getArticleUrl(slug);
 
@@ -161,11 +161,8 @@ export default async function ArticlePage({ params }: PageProps) {
     notFound();
   }
 
-  // 본문은 서버에서 한 번만 정제해 클라이언트로 전달한다(클라이언트에 새니타이저 번들 없음).
-  const displayArticle = {
-    ...article,
-    content: article.content ? toSafeArticleHtml(article.content) : article.content,
-  };
+  // 본문은 서버에서 한 번만 정제하고, 미리보기에 쓸 앞부분만 클라이언트로 보낸다(원문 전체를 페이지 소스에 싣지 않음).
+  const displayArticle = toPublicArticle(article);
 
   return (
     <>
