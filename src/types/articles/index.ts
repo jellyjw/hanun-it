@@ -16,6 +16,8 @@ export interface Article {
   insight?: unknown;
   /** 상세 화면용: 서버가 원문 전체로 계산한 읽는 시간(브라우저엔 본문 앞부분만 보낸다) */
   reading_minutes?: number | null;
+  /** 상세 화면용: AI 요약이 있는 글의 원문 앞부분(약 200자, 텍스트) */
+  preview_text?: string | null;
   view_count?: number;
   comment_count?: number;
   like_count?: number;

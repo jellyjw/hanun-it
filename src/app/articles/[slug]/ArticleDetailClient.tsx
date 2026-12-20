@@ -404,6 +404,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
                   </p>
                 </section>
 
+                {article.preview_text && <LeadPreview text={article.preview_text} sourceName={article.source_name} />}
+
                 <InArticleAd />
               </>
             ) : (
@@ -473,11 +475,52 @@ function AiSummaryNotice({ reason }: { reason: 'already-summarized' | 'unavailab
   );
 }
 
+/**
+ * AI 요약이 있는(광고가 붙는) 글의 원문 맛보기. 요약보다 짧게(약 200자) 보여 주고 아래를 흐리게 처리해
+ * 이어지는 글은 원문에서 읽도록 한다. 서버가 이 분량의 텍스트만 보내므로 페이지 소스에도 원문은 이만큼만 있다.
+ */
+function LeadPreview({ text, sourceName }: { text: string; sourceName?: string | null }) {
+  // extractLeadText는 글을 잘랐을 때만 끝에 '…'를 붙인다.
+  const truncated = text.endsWith('…');
+  return (
+    <section className="mb-8 overflow-hidden rounded-2xl border border-gray-200" aria-labelledby="lead-preview-title">
+      <div className="flex items-center justify-between gap-3 border-b border-gray-200 bg-gray-50 px-5 py-3">
+        <h2 id="lead-preview-title" className="text-[14px] font-bold text-gray-700">
+          본문 미리보기
+        </h2>
+        {sourceName && <span className="truncate text-[13px] text-gray-500">출처 {sourceName}</span>}
+      </div>
+      <div className="relative">
+        <p className={`px-5 pt-4 text-[15px] leading-[1.7] text-gray-700 sm:px-6 ${truncated ? 'pb-8' : 'pb-4'}`}>
+          {text}
+        </p>
+        {/* 잘린 글만 아래를 살짝 흐리게(마지막 줄 절반 정도). 짧은 글은 그대로 또렷하게 보여 준다. */}
+        {truncated && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-12 bg-gradient-to-t from-white via-white/70 to-transparent"
+            aria-hidden="true"
+          />
+        )}
+      </div>
+      <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
+        앞부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.
+      </p>
+    </section>
+  );
+}
+
 /** 본문 앞부분(약 1200자)만 미리 보여준다. 원문 전체를 옮겨 싣지 않기 위해서다. 본문은 서버에서 정제된 HTML이다. */
 function ContentPreview({ html, sourceName }: { html?: string | null; sourceName?: string | null }) {
   if (!html) return null;
   const cutAt = html.lastIndexOf('<', 1200);
   const previewContent = cutAt > 0 ? html.substring(0, cutAt) : html.substring(0, 1200);
+  // 한두 줄짜리 짧은 본문은 흐리게 덮으면 글자가 거의 안 보이므로 그대로 보여 준다.
+  const isShort =
+    !/<img/i.test(previewContent) &&
+    previewContent
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim().length < 300;
 
   // 원문에서 가져온 부분이라는 게 한눈에 보이도록 테두리 상자 안에 담고, 아래는 흐리게 잘라 '이어지는 글'임을 보여 준다.
   return (
@@ -496,10 +539,12 @@ function ContentPreview({ html, sourceName }: { html?: string | null; sourceName
           className="article-preview max-h-[26rem] overflow-hidden px-5 py-5 text-[16px] leading-[1.75] text-gray-700 sm:px-6 [&_h1]:mb-3 [&_h1]:text-[18px] [&_h1]:font-bold [&_h2]:mb-3 [&_h2]:text-[17px] [&_h2]:font-bold [&_h3]:mb-2 [&_h3]:font-semibold [&_img]:mx-auto [&_img]:mb-4 [&_img]:max-h-72 [&_img]:rounded-lg [&_img]:object-contain [&_p]:mb-3"
           dangerouslySetInnerHTML={{ __html: previewContent }}
         />
-        <div
-          className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/90 to-transparent"
-          aria-hidden="true"
-        />
+        {!isShort && (
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-white via-white/90 to-transparent"
+            aria-hidden="true"
+          />
+        )}
       </div>
       <p className="border-t border-gray-100 px-5 py-3 text-[13px] text-gray-500 sm:px-6">
         앞부분만 보여 드려요. 전체 글은 원문에서 읽어 주세요.

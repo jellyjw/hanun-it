@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { PUBLIC_CONTENT_MAX_HTML, toPublicArticle, truncateHtml } from '@/utils/publicArticle';
+import {
+  PUBLIC_CONTENT_MAX_HTML,
+  SUMMARY_PAGE_PREVIEW_CHARS,
+  toPublicArticle,
+  truncateHtml,
+} from '@/utils/publicArticle';
 import { MAX_SOURCE_EXCERPT_LENGTH, publicDescription } from '@/utils/articleQuality';
 
 describe('truncateHtml', () => {
@@ -24,6 +29,23 @@ describe('toPublicArticle', () => {
     expect(result.content!.length).toBeLessThanOrEqual(PUBLIC_CONTENT_MAX_HTML);
     expect(result.content!.length).toBeLessThan(content.length);
     expect(result.reading_minutes).toBe(16);
+  });
+
+  it('AI 요약이 있는 글은 본문 HTML 대신 200자 안팎의 앞부분 텍스트만 보낸다', () => {
+    const content = `<p>${'첫 문장입니다. '.repeat(100)}</p>`;
+    const result = toPublicArticle({
+      id: '1',
+      content,
+      title: '제목',
+      description: '설명',
+      summary: '한눈IT가 만든 요약입니다. 이 글은 로그 플랫폼을 만든 과정을 설명하고, 운영하며 얻은 교훈을 정리합니다.',
+      is_domestic: true,
+      category: 'tech',
+      source_name: '당근마켓 기술블로그',
+    });
+    expect(result.content).toBeNull();
+    expect(result.preview_text).toBeTruthy();
+    expect(result.preview_text!.length).toBeLessThanOrEqual(SUMMARY_PAGE_PREVIEW_CHARS + 2);
   });
 
   it('본문이 없으면 읽는 시간도 없다', () => {
