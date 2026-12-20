@@ -23,14 +23,15 @@ const adminBtn =
 
 const NAV = [
   { href: '/articles', label: '아티클' },
-  { href: '/board/category/notice', label: '공지' },
   { href: '/board', label: '게시판' },
   { href: '/about', label: '소개' },
 ];
 
-/** 지금 주소에 맞는 메뉴 하나만 켠다. 공지 글 목록은 '공지', 그 밖의 게시판 주소는 '게시판'. */
+/**
+ * 지금 주소에 맞는 메뉴 하나만 켠다. 공지는 게시판 맨 위에 고정되므로 따로 메뉴를 두지 않는다
+ * (공지 글이 없을 때 '공지' 메뉴가 빈 화면으로 가지 않도록).
+ */
 function activeHref(pathname: string): string | null {
-  if (pathname.startsWith('/board/category/notice')) return '/board/category/notice';
   if (pathname.startsWith('/board')) return '/board';
   const hit = NAV.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
   return hit?.href ?? null;

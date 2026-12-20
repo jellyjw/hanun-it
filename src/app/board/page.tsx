@@ -45,7 +45,7 @@ export default async function BoardPage() {
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">게시판</h1>
         <p className="mt-3 text-lg leading-relaxed text-gray-600">{DESCRIPTION}</p>
         <div className="mt-10">
-          <BoardTabs />
+          <BoardTabs available={[...new Set(posts.map((p) => p.category))]} />
           <BoardList posts={rest} pinned={pinned} />
         </div>
       </main>

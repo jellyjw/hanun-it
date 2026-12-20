@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 import { createPublicClient } from '@/utils/supabase/server';
 import { Header } from '@/components/header/Header';
 import { BoardList, BoardTabs } from '@/components/board/BoardList';
-import { categoryLabel, getPublishedPostsByCategory, isPostCategory, POST_CATEGORIES } from '@/lib/posts';
+import { categoryLabel, getPublishedPosts, isPostCategory, POST_CATEGORIES } from '@/lib/posts';
 
 export const revalidate = 3600;
 export const dynamicParams = false;
@@ -31,7 +31,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function BoardCategoryPage({ params }: PageProps) {
   const { category } = await params;
   if (!isPostCategory(category)) notFound();
-  const posts = await getPublishedPostsByCategory(createPublicClient(), category);
+  const all = await getPublishedPosts(createPublicClient(), 200);
+  const posts = all.filter((p) => p.category === category);
+  // 공개된 글이 없는 분류는 빈 화면 대신 404로 둔다(탭·메뉴에서도 숨김).
+  if (posts.length === 0) notFound();
 
   return (
     <div className="min-h-screen bg-white" style={{ wordBreak: 'keep-all' }}>
@@ -39,7 +42,7 @@ export default async function BoardCategoryPage({ params }: PageProps) {
       <main className="mx-auto max-w-3xl px-5 py-12 sm:py-16">
         <h1 className="text-3xl font-bold tracking-tight text-gray-900 sm:text-4xl">게시판</h1>
         <div className="mt-10">
-          <BoardTabs active={category} />
+          <BoardTabs active={category} available={[...new Set(all.map((p) => p.category))]} />
           <BoardList posts={posts} />
         </div>
       </main>
