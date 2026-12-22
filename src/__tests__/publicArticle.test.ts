@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   PUBLIC_CONTENT_MAX_HTML,
   SUMMARY_PAGE_PREVIEW_CHARS,
+  clipRawContent,
   toPublicArticle,
   truncateHtml,
 } from '@/utils/publicArticle';
@@ -21,6 +22,20 @@ describe('truncateHtml', () => {
   });
 });
 
+describe('clipRawContent', () => {
+  it('처리 상한보다 짧은 원문은 그대로 둔다', () => {
+    expect(clipRawContent('<p>안녕</p>', 100)).toBe('<p>안녕</p>');
+  });
+
+  it('태그 중간이 아니라 > 뒤에서 자른다', () => {
+    const html = '<p>첫 문단</p><p>둘째 문단</p><p>셋째 문단</p>';
+    const clipped = clipRawContent(html, 25);
+    expect(clipped.length).toBeLessThanOrEqual(25);
+    expect(html.startsWith(clipped)).toBe(true);
+    expect(clipped.endsWith('>')).toBe(true);
+  });
+});
+
 describe('toPublicArticle', () => {
   it('원문 전체 대신 앞부분만 보내고 읽는 시간은 원문 전체로 계산한다', () => {
     const paragraph = `<p>${'가'.repeat(400)}</p>`;
@@ -29,6 +44,14 @@ describe('toPublicArticle', () => {
     expect(result.content!.length).toBeLessThanOrEqual(PUBLIC_CONTENT_MAX_HTML);
     expect(result.content!.length).toBeLessThan(content.length);
     expect(result.reading_minutes).toBe(16);
+  });
+
+  it('아주 긴 원문은 앞부분만 정제하고도 내보내는 HTML 상한을 지킨다', () => {
+    const content = `<p>${'가'.repeat(400)}</p>`.repeat(100);
+    const result = toPublicArticle({ id: '1', content });
+    expect(result.content!.length).toBeLessThanOrEqual(PUBLIC_CONTENT_MAX_HTML);
+    expect(result.content!.length).toBeGreaterThan(1000);
+    expect(result.reading_minutes).toBe(80);
   });
 
   it('AI 요약이 있는 글은 본문 HTML 대신 200자 안팎의 앞부분 텍스트만 보낸다', () => {
