@@ -7,18 +7,19 @@ import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
 import { toPublicArticle } from '@/utils/publicArticle';
 import { hasOriginalSummary, publicDescription } from '@/utils/articleQuality';
 import { normalizeInsight } from '@/lib/summarizer/insight';
-import { getArticleUrl, getImageUrl } from '@/utils/url';
+import { getArticleUrl } from '@/utils/url';
 import { ARTICLE_CATEGORIES, CATEGORY_INFO, type CategoryType } from '@/utils/constants';
+import type { Article } from '@/types/articles';
 
 interface PageProps {
   params: Promise<{ slug: string }>;
 }
 
 // 기사 상세는 로그인과 무관한 공개 데이터라 요청마다 서버 렌더하지 않고 ISR로 캐시한다.
-// 빌드 때는 미리 만들지 않고(빈 목록), 처음 요청될 때 만든 결과를 하루 동안 재사용한다.
-// 기사 본문은 수집 후 거의 바뀌지 않고, 크롤러가 수천 개 기사를 훑을 때마다 다시 렌더하지 않도록 길게 잡는다.
+// 빌드 때는 미리 만들지 않고(빈 목록), 처음 요청될 때 만든 결과를 7일 동안 재사용한다.
+// 기사 본문·요약은 수집 후 거의 바뀌지 않고, 크롤러가 수천 개 기사를 훑을 때마다 다시 렌더하지 않도록 길게 잡는다.
 // (관리자가 요약/본문을 갱신하면 해당 API에서 revalidatePath로 즉시 무효화한다.)
-export const revalidate = 86400;
+export const revalidate = 604800;
 
 export function generateStaticParams() {
   return [];
@@ -29,25 +30,36 @@ function isCategory(slug: string): slug is CategoryType {
   return Object.values(ARTICLE_CATEGORIES).includes(slug as CategoryType);
 }
 
+// 상세 페이지·메타데이터·OG·JSON-LD가 실제로 쓰는 컬럼만 읽는다.
+// select('*')는 화면에 쓰지 않는 origincontent·source_url·created_at 컬럼까지 매 요청 통째로 내려받았다.
+// articles의 insight(jsonb)는 it_news 테이블에 없는 컬럼이라 테이블별 목록을 따로 둔다.
+const ARTICLE_DETAIL_COLUMNS =
+  'id, title, description, summary, content, link, pub_date, source_name, category, is_domestic, thumbnail, view_count, like_count, insight, updated_at';
+const IT_NEWS_DETAIL_COLUMNS =
+  'id, title, description, summary, content, link, pub_date, source_name, category, thumbnail, view_count, like_count, updated_at';
+
 // React.cache()로 같은 요청 내 중복 호출 방지 (generateMetadata + page)
-const getArticle = cache(async function getArticle(id: string) {
+// 상세 화면·메타데이터에서 함께 쓰는 updated_at은 Article 타입에 없어 별도로 붙인다.
+type ArticleDetail = Article & { updated_at?: string };
+
+const getArticle = cache(async function getArticle(id: string): Promise<ArticleDetail | null> {
   const supabase = createPublicClient();
 
   // 두 테이블 병렬 조회
   const [articleResult, newsResult] = await Promise.allSettled([
-    supabase.from('articles').select('*').eq('id', id).single(),
-    supabase.from('it_news').select('*').eq('id', id).single(),
+    supabase.from('articles').select(ARTICLE_DETAIL_COLUMNS).eq('id', id).single(),
+    supabase.from('it_news').select(IT_NEWS_DETAIL_COLUMNS).eq('id', id).single(),
   ]);
 
   if (articleResult.status === 'fulfilled' && articleResult.value.data) {
-    return articleResult.value.data;
+    return articleResult.value.data as unknown as ArticleDetail;
   }
 
   if (newsResult.status === 'fulfilled' && newsResult.value.data) {
     return {
-      ...newsResult.value.data,
+      ...(newsResult.value.data as unknown as ArticleDetail),
       is_domestic: true,
-      category: 'it-news',
+      category: 'it-news' as unknown as CategoryType,
     };
   }
 
@@ -139,7 +151,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     other: {
       'article:author': article.source_name,
       'article:published_time': article.pub_date,
-      'article:modified_time': article.updated_at,
+      'article:modified_time': article.updated_at ?? article.pub_date,
       'article:section': article.category,
     },
   };

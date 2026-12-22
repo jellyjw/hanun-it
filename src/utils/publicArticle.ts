@@ -26,6 +26,27 @@ export function truncateHtml(html: string, maxLength: number = PUBLIC_CONTENT_MA
 }
 
 /**
+ * 마크다운 변환·새니타이즈(정제) 전에 원문에서 읽을 최대 길이(원문 문자 수).
+ *
+ * 화면으로 보내는 HTML은 PUBLIC_CONTENT_MAX_HTML(2000자)까지만 쓰는데, 예전에는 원문 전체(수만~수십만 자)를
+ * marked 변환 + highlight.js + sanitize-html로 처리한 뒤에 잘라 버렸다. 기사 상세 ISR 렌더 CPU의
+ * 대부분이 여기서 나왔다. 태그·속성으로 늘어나는 분량을 감안해 출력 상한의 6배만 처리한다.
+ */
+export const RAW_CONTENT_PROCESS_MAX = PUBLIC_CONTENT_MAX_HTML * 6;
+
+/**
+ * 정제할 원문을 처리 상한 안에서 안전하게 자른다.
+ * HTML은 태그(`>`) 뒤, 마크다운·텍스트는 줄바꿈 뒤에서 잘라 태그·문법 중간이 끊기지 않게 한다.
+ * (정제 후에도 truncateHtml로 한 번 더 잘라 내보내는 길이를 지킨다.)
+ */
+export function clipRawContent(raw: string, maxLength: number = RAW_CONTENT_PROCESS_MAX): string {
+  if (raw.length <= maxLength) return raw;
+  const head = raw.slice(0, maxLength);
+  const cut = Math.max(head.lastIndexOf('>'), head.lastIndexOf('\n'));
+  return cut > maxLength / 2 ? head.slice(0, cut + 1) : head;
+}
+
+/**
  * 상세 페이지·상세 API가 브라우저로 보내는 기사 데이터.
  *
  * 예전에는 화면엔 앞부분만 보이는데도 원문 전체 HTML을 React 데이터(RSC payload, API JSON)로 같이 보냈다.
@@ -38,7 +59,9 @@ export function toPublicArticle<T extends { content?: string | null } & QualityC
 ): T & { reading_minutes: number | null; preview_text: string | null } {
   const full = article.content ?? null;
   if (!full) return { ...article, reading_minutes: null, preview_text: null };
-  const safe = truncateHtml(toSafeArticleHtml(full));
+  // 화면에 보낼 앞부분만 정제한다(원문 전체를 변환·새니타이즈하지 않음).
+  const safe = truncateHtml(toSafeArticleHtml(clipRawContent(full)));
+  // 읽는 시간은 원문 전체 기준이라 그대로 전체로 계산한다.
   const reading_minutes = estimateReadingMinutes(full);
   // AI 요약이 있는 글은 본문 HTML을 보내지 않고, 요약보다 짧은 앞부분 텍스트만 보낸다.
   if (hasOriginalSummary(article)) {
