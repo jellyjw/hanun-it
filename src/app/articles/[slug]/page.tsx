@@ -5,6 +5,7 @@ import { createPublicClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
 import { toPublicArticle } from '@/utils/publicArticle';
+import { findLookupFailure } from '@/utils/articleLookup';
 import { hasOriginalSummary, publicDescription } from '@/utils/articleQuality';
 import { normalizeInsight } from '@/lib/summarizer/insight';
 import { getArticleUrl } from '@/utils/url';
@@ -61,6 +62,13 @@ const getArticle = cache(async function getArticle(id: string): Promise<ArticleD
       is_domestic: true,
       category: 'it-news' as unknown as CategoryType,
     };
+  }
+
+  // DB 장애를 "없는 기사"로 처리하면 404가 ISR에 7일 동안 캐시된다. 오류를 던지면 결과가 캐시되지 않고,
+  // 이미 캐시된 페이지가 있으면 그 페이지가 계속 나간다.
+  const failure = findLookupFailure([articleResult, newsResult]);
+  if (failure) {
+    throw new Error(`기사 조회 실패 (${id}): ${failure}`);
   }
 
   return null;

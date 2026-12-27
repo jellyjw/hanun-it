@@ -3,10 +3,9 @@ import { NextRequest } from 'next/server';
 
 export const runtime = 'edge';
 
-// 같은 (title, source, category) 조합이면 결과 이미지가 같으므로 CDN에 7일 캐시한다.
-// 기사 제목이 바뀌면 OG URL의 쿼리도 바뀌어 새 이미지가 만들어지고,
-// 캐시가 만료된 뒤에는 stale-while-revalidate 동안 이전 이미지를 주면서 새로 만든다.
-const OG_CACHE_CONTROL = 'public, s-maxage=604800, stale-while-revalidate=86400';
+// 같은 (title, source, category) 조합이면 결과 이미지가 같으므로 1년 캐시한다(ImageResponse 기본값과 동일).
+// 기사 제목이 바뀌면 OG URL의 쿼리도 바뀌어 새 이미지가 만들어진다.
+const OG_CACHE_CONTROL = 'public, immutable, no-transform, max-age=31536000';
 
 // 쿼리로 아무리 긴 문자열이 와도 이미지 레이아웃(Satori)이 감당할 만큼만 그린다.
 // 제목은 카드에서 3줄 이상 보이지 않으므로 100자를 넘겨도 화면 결과는 같다.

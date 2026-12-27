@@ -54,6 +54,17 @@ describe('toPublicArticle', () => {
     expect(result.reading_minutes).toBe(80);
   });
 
+  it.each([
+    ['style', `<style>${'.a{color:red}\n'.repeat(1200)}</style>`],
+    ['svg', `<svg>${'<path d="M0 0 L1 1"/>'.repeat(900)}</svg>`],
+  ])('원문이 긴 %s 태그로 시작해도 본문 미리보기가 남는다', (_, prefix) => {
+    const body = '<p>본문 문장입니다. 충분히 길게 씁니다.</p>'.repeat(400);
+    const result = toPublicArticle({ id: '1', content: prefix + body });
+    expect(result.content).toContain('본문 문장입니다.');
+    expect(result.content!.length).toBeGreaterThan(1000);
+    expect(result.content!.length).toBeLessThanOrEqual(PUBLIC_CONTENT_MAX_HTML);
+  });
+
   it('AI 요약이 있는 글은 본문 HTML 대신 200자 안팎의 앞부분 텍스트만 보낸다', () => {
     const content = `<p>${'첫 문장입니다. '.repeat(100)}</p>`;
     const result = toPublicArticle({

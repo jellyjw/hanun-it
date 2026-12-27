@@ -47,6 +47,21 @@ export function clipRawContent(raw: string, maxLength: number = RAW_CONTENT_PROC
 }
 
 /**
+ * 원문 앞부분만 정제해 화면용 HTML을 만든다.
+ * 원문이 긴 <style>·<svg>처럼 정제 때 지워지는 마크업으로 시작하면 앞부분에 본문이 거의 남지 않으므로,
+ * 결과가 출력 상한을 못 채운 글만 원문 전체로 다시 정제한다.
+ */
+function toPreviewHtml(raw: string): string {
+  const clipped = clipRawContent(raw);
+  const safe = toSafeArticleHtml(clipped);
+  const preview = truncateHtml(safe);
+  if (clipped.length === raw.length || safe.length >= PUBLIC_CONTENT_MAX_HTML) return preview;
+
+  const fullPreview = truncateHtml(toSafeArticleHtml(raw));
+  return fullPreview.length > preview.length ? fullPreview : preview;
+}
+
+/**
  * 상세 페이지·상세 API가 브라우저로 보내는 기사 데이터.
  *
  * 예전에는 화면엔 앞부분만 보이는데도 원문 전체 HTML을 React 데이터(RSC payload, API JSON)로 같이 보냈다.
@@ -60,7 +75,7 @@ export function toPublicArticle<T extends { content?: string | null } & QualityC
   const full = article.content ?? null;
   if (!full) return { ...article, reading_minutes: null, preview_text: null };
   // 화면에 보낼 앞부분만 정제한다(원문 전체를 변환·새니타이즈하지 않음).
-  const safe = truncateHtml(toSafeArticleHtml(clipRawContent(full)));
+  const safe = toPreviewHtml(full);
   // 읽는 시간은 원문 전체 기준이라 그대로 전체로 계산한다.
   const reading_minutes = estimateReadingMinutes(full);
   // AI 요약이 있는 글은 본문 HTML을 보내지 않고, 요약보다 짧은 앞부분 텍스트만 보낸다.
