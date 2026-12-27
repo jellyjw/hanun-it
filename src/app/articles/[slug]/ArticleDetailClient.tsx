@@ -43,7 +43,7 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
   );
 
   const incrementViewMutation = useMutation({
-    mutationFn: async (id: string) => {
+    mutationFn: async (id: string): Promise<{ view_count?: number }> => {
       const response = await fetch(`/api/articles/${id}/view`, {
         method: 'POST',
       });
@@ -102,6 +102,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
   });
 
   const article = data?.article || initialArticle;
+  // 페이지는 최대 7일 캐시되므로 조회수는 조회 기록 API가 돌려준 최신 값을 먼저 쓴다.
+  const viewCount = incrementViewMutation.data?.view_count ?? article?.view_count;
   const articleType = data?.type === 'it-news' ? 'it_news' : 'article';
 
   const { data: likeStatus } = useLikeStatus({
@@ -341,10 +343,10 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
             <div className="mb-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-gray-500">
               <span className="font-semibold text-gray-700">{article.source_name}</span>
               <span>{pubDateText}</span>
-              {typeof article.view_count === 'number' && (
+              {typeof viewCount === 'number' && (
                 <span className="flex items-center gap-1 tabular-nums">
                   <Eye size={14} aria-hidden="true" />
-                  조회 {article.view_count.toLocaleString()}
+                  조회 {viewCount.toLocaleString()}
                 </span>
               )}
             </div>
