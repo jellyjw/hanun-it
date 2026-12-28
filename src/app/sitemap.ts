@@ -1,6 +1,6 @@
 import { MetadataRoute } from 'next';
 import { createClient as createSupabaseClient } from '@supabase/supabase-js';
-import { EXCLUDED_SOURCES_FILTER, hasOriginalSummary } from '@/utils/articleQuality';
+import { fetchIndexableArticles } from '@/lib/indexableArticles';
 import { getPublishedPosts, isIndexablePost } from '@/lib/posts';
 
 // 사이트맵은 하루에 한 번만 다시 만든다(요청마다 DB를 읽지 않도록 ISR).
@@ -29,25 +29,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // 한눈IT가 AI 요약을 만든 국내 아티클만 넣는다. 요약 없는 기사·IT 뉴스(원문 복사)는
     // 상세 페이지가 noindex이므로 사이트맵에도 넣지 않는다. (utils/articleQuality.ts와 같은 기준)
-    const { data } = await supabase
-      .from('articles')
-      .select('id, title, description, summary, is_domestic, category, source_name, updated_at, pub_date')
-      .eq('is_domestic', true)
-      .not('summary', 'is', null)
-      .neq('summary', '')
-      .not('source_name', 'in', EXCLUDED_SOURCES_FILTER)
-      .order('pub_date', { ascending: false })
-      .limit(5000);
+    const articles = await fetchIndexableArticles(supabase, 5000);
 
-    const articlePages: MetadataRoute.Sitemap =
-      data
-        ?.filter((article) => hasOriginalSummary(article))
-        .map((article) => ({
-          url: `${baseUrl}/articles/${article.id}`,
-          lastModified: article.updated_at || article.pub_date,
-          changeFrequency: 'weekly',
-          priority: 0.7,
-        })) || [];
+    const articlePages: MetadataRoute.Sitemap = articles.map((article) => ({
+      url: `${baseUrl}/articles/${article.id}`,
+      lastModified: article.updated_at || article.pub_date,
+      changeFrequency: 'weekly',
+      priority: 0.7,
+    }));
 
     // 운영자가 직접 쓴 게시판 글(자체 콘텐츠). 너무 짧은 글은 noindex라 넣지 않는다.
     const posts = (await getPublishedPosts(supabase, 1000)).filter(isIndexablePost);
