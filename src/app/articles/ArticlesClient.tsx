@@ -401,6 +401,7 @@ function ArticlesPageContent({ initialData }: ArticlesClientProps) {
                 searchValue={debouncedSearchValue}
                 failedImages={failedImages}
                 onImageError={handleImageError}
+                showNewsletterBanner={page === 1 && selectedCategory !== 'videos' && !debouncedSearchValue.trim()}
               />
             </div>
 
@@ -447,6 +448,7 @@ function InitialArticlesView({ initialData }: { initialData: ArticlesResponse })
               searchValue=""
               failedImages={new Set()}
               onImageError={noop}
+              showNewsletterBanner
             />
           </div>
           <ArticlesSidebar />
