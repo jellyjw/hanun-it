@@ -4,6 +4,8 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { createPublicClient } from '@/utils/supabase/server';
 import ArticleDetailClient from './ArticleDetailClient';
 import ArticleJsonLd from '@/components/seo/ArticleJsonLd';
+import RelatedArticles from '@/components/articles/RelatedArticles';
+import { fetchRelatedArticles } from '@/lib/relatedArticles';
 import { toPublicArticle } from '@/utils/publicArticle';
 import { findLookupFailure } from '@/utils/articleLookup';
 import { hasOriginalSummary, publicDescription } from '@/utils/articleQuality';
@@ -183,11 +185,16 @@ export default async function ArticlePage({ params }: PageProps) {
 
   // 본문은 서버에서 한 번만 정제하고, 미리보기에 쓸 앞부분만 클라이언트로 보낸다(원문 전체를 페이지 소스에 싣지 않음).
   const displayArticle = toPublicArticle(article);
+  const relatedArticles = await fetchRelatedArticles(createPublicClient(), article);
 
   return (
     <>
       <ArticleJsonLd article={article} articleId={slug} />
-      <ArticleDetailClient articleId={slug} initialArticle={displayArticle} />
+      <ArticleDetailClient
+        articleId={slug}
+        initialArticle={displayArticle}
+        relatedArticles={<RelatedArticles articles={relatedArticles} />}
+      />
     </>
   );
 }

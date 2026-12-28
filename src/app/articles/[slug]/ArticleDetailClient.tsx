@@ -1,7 +1,7 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { ExternalLink, Eye, Cpu, Sparkles } from 'lucide-react';
 import CommentSection from '@/components/comments/CommentSection';
 import { Article } from '@/types/articles';
@@ -25,9 +25,11 @@ import { hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/art
 interface ArticleDetailClientProps {
   articleId: string;
   initialArticle: Article | null;
+  /** 서버에서 그린 '함께 읽으면 좋은 글' */
+  relatedArticles?: ReactNode;
 }
 
-export default function ArticleDetailClient({ articleId, initialArticle }: ArticleDetailClientProps) {
+export default function ArticleDetailClient({ articleId, initialArticle, relatedArticles }: ArticleDetailClientProps) {
   const { isAdmin } = useAuth();
   const { toast } = useToast();
 
@@ -434,6 +436,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
           </div>
 
           <Separator className="my-10 bg-gray-200" />
+
+          {relatedArticles}
 
           <NewsletterBanner placement="article" className="mb-12" />
 
