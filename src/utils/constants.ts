@@ -166,6 +166,37 @@ export const RSS_SOURCES = [
     isDomestic: true,
     category: 'ai',
   },
+  // 2026-12-28 추가: 피드를 직접 열어 최근 글을 확인했다. 29CM은 무신사 블로그로 옮겨 가서 뺐다.
+  {
+    name: '버즈빌 기술블로그',
+    url: 'https://tech.buzzvil.com/index.xml',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '인프랩 기술블로그',
+    url: 'https://tech.inflab.com/rss.xml',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: 'LG유플러스 기술블로그',
+    url: 'https://techblog.uplus.co.kr/feed',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: '롯데ON 기술블로그',
+    url: 'https://techblog.lotteon.com/feed',
+    isDomestic: true,
+    category: 'tech',
+  },
+  {
+    name: 'teo.log (테오)',
+    url: 'https://v2.velog.io/rss/teo',
+    isDomestic: true,
+    category: 'personal',
+  },
   {
     name: '카카오 기술블로그',
     url: 'https://tech.kakao.com/feed/',
@@ -287,12 +318,6 @@ export const RSS_SOURCES = [
   {
     name: '데브시스터즈 기술블로그',
     url: 'https://tech.devsisters.com/rss.xml',
-    isDomestic: true,
-    category: 'tech',
-  },
-  {
-    name: '29CM 기술블로그',
-    url: 'https://medium.com/feed/29cm',
     isDomestic: true,
     category: 'tech',
   },
