@@ -16,6 +16,7 @@ import { Header } from '@/components/header/Header';
 import { useToast } from '@/hooks/use-toast';
 import BackButton from '@/components/ui/BackButton';
 import ScrollNavigation from '@/components/ui/ScrollNavigation';
+import { NewsletterBanner } from '@/components/newsletter/NewsletterBanner';
 import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
@@ -433,6 +434,8 @@ export default function ArticleDetailClient({ articleId, initialArticle }: Artic
           </div>
 
           <Separator className="my-10 bg-gray-200" />
+
+          <NewsletterBanner placement="article" className="mb-12" />
 
           <CommentSection articleId={articleId} />
 
