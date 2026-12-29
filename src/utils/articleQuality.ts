@@ -7,7 +7,8 @@
  * - 요약에 실패한 국내 기사는 summary에 RSS 발췌(description 앞 300자)가 들어간다
  *   (lib/summarizer/pendingSummaries.ts). GeekNews처럼 발췌가 제목뿐인 경우도 있어 AI 요약으로 치지 않는다.
  *
- * 이 함수가 false인 기사는 광고를 싣지 않고, 검색 색인(noindex)과 사이트맵에서도 뺀다.
+ * 이 함수가 false인 기사는 검색 색인(noindex)과 사이트맵에서 뺀다.
+ * (기사 상세에는 이 함수와 상관없이 광고를 싣지 않는다. 2026-12 "복제된 콘텐츠" 반려 이후 광고는 게시판 글에만.)
  */
 
 /**

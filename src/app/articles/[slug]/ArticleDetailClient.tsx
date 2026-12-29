@@ -17,7 +17,6 @@ import { useToast } from '@/hooks/use-toast';
 import BackButton from '@/components/ui/BackButton';
 import ScrollNavigation from '@/components/ui/ScrollNavigation';
 import { NewsletterBanner } from '@/components/newsletter/NewsletterBanner';
-import InArticleAd from '@/components/ads/InArticleAd';
 import { useAuth } from '@/hooks/useAuth';
 import { Separator } from '@/components/ui/separator';
 import { hasOriginalSummary, SECONDHAND_SUMMARY_SOURCE_NAMES } from '@/utils/articleQuality';
@@ -123,7 +122,10 @@ export default function ArticleDetailClient({ articleId, initialArticle, related
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [articleId]);
 
-  // 광고와 AI 요약 표시는 한눈IT가 직접 만든 요약이 있는 기사에만 한다.
+  // AI 요약 표시는 한눈IT가 직접 만든 요약이 있는 기사에만 한다.
+  // 기사 상세에는 광고를 싣지 않는다. 애드센스가 2026-12 "복제된 콘텐츠가 있는 화면에 Google 게재 광고"로
+  // 반려했다: 다른 사이트 글을 AI로 요약한 화면은 정책의 "다른 출처의 콘텐츠를 재작성(rewriting)"·
+  // "수동 검토 없이 자동 생성된 콘텐츠"에 해당한다. 광고는 운영자가 직접 쓴 게시판 글(/board)에만 싣는다.
   const showAiSummary = hasOriginalSummary(article);
 
   const handleBackfill = () => {
@@ -361,8 +363,8 @@ export default function ArticleDetailClient({ articleId, initialArticle, related
 
           <div>
             {showAiSummary ? (
-              // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 원문 링크 + 광고.
-              // 광고가 붙는 화면에는 원문 본문을 옮겨 싣지 않는다(요약과 같은 내용이 남의 글로 한 번 더 나오면
+              // 한눈IT가 만든 AI 요약이 있는 기사: 요약 + 짧은 원문 미리보기 + 원문 링크.
+              // 원문 본문은 옮겨 싣지 않는다(요약과 같은 내용이 남의 글로 한 번 더 나오면
               // 애드센스가 복제·저가치 콘텐츠로 본다).
               <>
                 <section
@@ -410,8 +412,6 @@ export default function ArticleDetailClient({ articleId, initialArticle, related
                 </section>
 
                 {article.preview_text && <LeadPreview text={article.preview_text} sourceName={article.source_name} />}
-
-                <InArticleAd />
               </>
             ) : (
               // 자체 요약이 없는 기사: 다른 사이트의 글을 통째로 옮겨 싣지 않고 일부만 보여준 뒤 원문으로 안내한다.
@@ -485,7 +485,7 @@ function AiSummaryNotice({ reason }: { reason: 'already-summarized' | 'unavailab
 }
 
 /**
- * AI 요약이 있는(광고가 붙는) 글의 원문 맛보기. 요약보다 짧게(약 200자) 보여 주고 아래를 흐리게 처리해
+ * AI 요약이 있는 글의 원문 맛보기. 요약보다 짧게(약 200자) 보여 주고 아래를 흐리게 처리해
  * 이어지는 글은 원문에서 읽도록 한다. 서버가 이 분량의 텍스트만 보내므로 페이지 소스에도 원문은 이만큼만 있다.
  */
 function LeadPreview({ text, sourceName }: { text: string; sourceName?: string | null }) {
